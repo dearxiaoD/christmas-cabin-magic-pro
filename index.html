@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>暖冬圣诞氛围小屋 × MAGIC CHRISTMAS (Pro 3D)</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="waking">
+  <div id="canvas-wrap"></div>
+  <div id="cinema-vignette"></div>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <p id="loader-text">正在加载高精度 3D 圣诞小屋与 HDR 光照…</p>
+  </div>
+
+  <!-- Stage 1 & 2: Heirloom cotton-paper Christmas envelope → tissue-pull Christmas letter -->
+  <section id="opening-overlay" aria-label="圣诞信封开场" data-step="closed">
+    <!-- Ambient falling snow & warm festive fairy-light bokeh backdrop -->
+    <canvas id="opening-snow" aria-hidden="true"></canvas>
+    <div class="opening-bokeh" aria-hidden="true">
+      <i class="ob-1"></i><i class="ob-2"></i><i class="ob-3"></i>
+      <i class="ob-4"></i><i class="ob-5"></i><i class="ob-6"></i>
+      <i class="ob-7"></i><i class="ob-8"></i>
+    </div>
+    <!-- Evergreen pine branch, holly berry & warm fairy-light corner garlands -->
+    <svg class="opening-garland og-left" viewBox="0 0 320 200" aria-hidden="true">
+      <path d="M-10,12 Q90,72 220,54 Q268,48 308,18" fill="none" stroke="#2d5a3e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-10,12 Q82,58 190,42" fill="none" stroke="#1f422d" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#2a6844" stroke-width="3.2" stroke-linecap="round" opacity="0.92">
+        <path d="M22,26 l-14,24 M28,28 l6,28 M48,38 l-12,28 M56,40 l10,26 M84,48 l-10,30 M94,50 l12,26 M124,54 l-10,28 M136,54 l14,26 M168,54 l-8,28 M180,52 l14,24 M212,50 l-4,26 M224,48 l16,20 M258,38 l-2,24 M274,30 l14,18"/>
+        <path d="M36,24 l14,-20 M70,36 l18,-18 M110,46 l20,-20 M154,50 l18,-22 M196,46 l16,-22 M238,38 l14,-20"/>
+      </g>
+      <circle cx="62" cy="54" r="6" fill="#b81f2c"/>
+      <circle cx="71" cy="58" r="5" fill="#d93240"/>
+      <circle cx="152" cy="64" r="5.5" fill="#b81f2c"/>
+      <circle cx="161" cy="68" r="4.5" fill="#d93240"/>
+      <circle cx="242" cy="54" r="5" fill="#b81f2c"/>
+      <!-- Hanging glowing Christmas bells & baubles -->
+      <g class="og-bell" style="transform-origin: 94px 54px;">
+        <line x1="94" y1="54" x2="94" y2="82" stroke="#d9a84c" stroke-width="1.4"/>
+        <path d="M84,102 Q84,86 94,83 Q104,86 104,102 L108,107 L80,107 Z" fill="url(#ogGold)" stroke="#8c5f18" stroke-width="0.9"/>
+        <circle class="og-bell-clapper" cx="94" cy="110" r="3.4" fill="#ffe699"/>
+      </g>
+      <g class="og-bell" style="transform-origin: 196px 50px;">
+        <line x1="196" y1="50" x2="196" y2="73" stroke="#d9a84c" stroke-width="1.4"/>
+        <path d="M188,90 Q188,76 196,73 Q204,76 204,90 L208,94 L184,94 Z" fill="url(#ogGold)" stroke="#8c5f18" stroke-width="0.9"/>
+        <circle class="og-bell-clapper" cx="196" cy="96.5" r="3.0" fill="#ffe699"/>
+      </g>
+      <!-- Twinkling warm lights -->
+      <circle class="og-bulb" cx="42" cy="40" r="4.6" fill="#ffe699"/>
+      <circle class="og-bulb" cx="128" cy="56" r="4.6" fill="#ffd978"/>
+      <circle class="og-bulb" cx="222" cy="48" r="4.3" fill="#ffe9aa"/>
+      <circle class="og-bulb" cx="276" cy="34" r="3.9" fill="#ffd978"/>
+      <defs>
+        <radialGradient id="ogGold" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff4c4"/><stop offset="55%" stop-color="#e5b34b"/><stop offset="100%" stop-color="#8a5c14"/></radialGradient>
+        <radialGradient id="ogRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff8c91"/><stop offset="50%" stop-color="#b81b28"/><stop offset="100%" stop-color="#5a0a11"/></radialGradient>
+      </defs>
+    </svg>
+    <svg class="opening-garland og-right" viewBox="0 0 320 200" aria-hidden="true">
+      <path d="M-10,12 Q90,72 220,54 Q268,48 308,18" fill="none" stroke="#2d5a3e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-10,12 Q82,58 190,42" fill="none" stroke="#1f422d" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#2a6844" stroke-width="3.2" stroke-linecap="round" opacity="0.92">
+        <path d="M22,26 l-14,24 M28,28 l6,28 M48,38 l-12,28 M56,40 l10,26 M84,48 l-10,30 M94,50 l12,26 M124,54 l-10,28 M136,54 l14,26 M168,54 l-8,28 M180,52 l14,24 M212,50 l-4,26 M224,48 l16,20 M258,38 l-2,24 M274,30 l14,18"/>
+        <path d="M36,24 l14,-20 M70,36 l18,-18 M110,46 l20,-20 M154,50 l18,-22 M196,46 l16,-22 M238,38 l14,-20"/>
+      </g>
+      <circle cx="66" cy="56" r="5.5" fill="#b81f2c"/>
+      <circle cx="75" cy="59" r="4.5" fill="#d93240"/>
+      <circle cx="158" cy="64" r="5.5" fill="#b81f2c"/>
+      <circle cx="242" cy="52" r="5" fill="#d93240"/>
+      <g class="og-bell" style="transform-origin: 104px 54px;">
+        <line x1="104" y1="54" x2="104" y2="80" stroke="#d9a84c" stroke-width="1.4"/>
+        <path d="M94,100 Q94,84 104,81 Q114,84 114,100 L118,105 L90,105 Z" fill="url(#ogGold2)" stroke="#8c5f18" stroke-width="0.9"/>
+        <circle class="og-bell-clapper" cx="104" cy="108" r="3.4" fill="#ffe699"/>
+      </g>
+      <g class="og-bell" style="transform-origin: 204px 50px;">
+        <line x1="204" y1="50" x2="204" y2="74" stroke="#d9a84c" stroke-width="1.4"/>
+        <path d="M196,91 Q196,77 204,74 Q212,77 212,91 L216,95 L192,95 Z" fill="url(#ogGold2)" stroke="#8c5f18" stroke-width="0.9"/>
+        <circle class="og-bell-clapper" cx="204" cy="97.5" r="3.0" fill="#ffe699"/>
+      </g>
+      <circle class="og-bulb" cx="46" cy="40" r="4.3" fill="#ffe699"/>
+      <circle class="og-bulb" cx="132" cy="56" r="4.6" fill="#ffd978"/>
+      <circle class="og-bulb" cx="226" cy="48" r="4.3" fill="#ffe9aa"/>
+      <circle class="og-bulb" cx="278" cy="34" r="3.9" fill="#ffd978"/>
+      <defs>
+        <radialGradient id="ogGold2" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff4c4"/><stop offset="55%" stop-color="#e5b34b"/><stop offset="100%" stop-color="#8a5c14"/></radialGradient>
+        <radialGradient id="ogRed2" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff8c91"/><stop offset="50%" stop-color="#b81b28"/><stop offset="100%" stop-color="#5a0a11"/></radialGradient>
+      </defs>
+    </svg>
+
+    <button id="btn-skip-envelope" class="open-top-btn" type="button">跳过开场直接进屋 →</button>
+
+    <div id="opening-scene" class="opening-scene">
+      <!-- the sheet: clipped to the envelope mouth until it is pulled out -->
+      <div id="letter-clip" class="letter-clip">
+        <div id="letter-stage" class="letter-card hidden">
+          <button id="btn-edit-letter" class="letter-edit-btn" type="button">✎ 编辑文案</button>
+          <div class="letter-tag">✦ MERRY CHRISTMAS LETTER ✦</div>
+          <h2 class="letter-title serif">写给你的圣诞夜</h2>
+          <div class="letter-rule"></div>
+          <div class="letter-salutation">小D：</div>
+          <p class="letter-body">还记得那天吗？
+我们在起雾的窗上，画了一颗心。
+
+今年的雪，也想和你一起看。</p>
+          <textarea id="letter-editor" class="letter-editor hidden" aria-label="编辑信纸正文" spellcheck="false"></textarea>
+          <div id="letter-sign-editor-wrap" class="letter-sign-editor-wrap hidden">
+            <label for="letter-sign-input" class="letter-sign-dash">落款署名：——</label>
+            <input id="letter-sign-input" class="letter-sign-input" type="text" maxlength="16" placeholder="输入署名" aria-label="编辑落款署名" />
+          </div>
+          <div id="letter-editor-actions" class="letter-editor-actions hidden">
+            <button id="btn-save-letter" class="letter-editor-save" type="button">保存文案</button>
+            <button id="btn-cancel-letter" class="letter-editor-cancel" type="button">取消</button>
+          </div>
+          <div id="letter-sign-text" class="letter-sign">—— 达文西</div>
+          <div class="letter-actions">
+            <button id="btn-enter-room" class="btn-enter-room" type="button">🎄 推门进入我们的圣诞夜</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heirloom cotton-paper Christmas envelope -->
+      <div id="envelope-stage" class="envelope-card" aria-label="轻触火漆印，拆开你的暖冬圣诞夜">
+        <div class="env-front" aria-hidden="true">
+          <!-- Classic diagonal paper fold seams -->
+          <span class="env-fold-left"></span>
+          <span class="env-fold-right"></span>
+          <span class="env-fold-bottom"></span>
+          <span class="env-groove"></span>
+          <!-- Satin crimson & gold ribbon crossing horizontally -->
+          <span class="env-ribbon-h"></span>
+          <div class="env-front-crest"><span class="env-crest-line"></span><span class="env-crest-text serif">Joyeux Noël</span><span class="env-crest-line"></span></div>
+          <!-- Postal cancellation ink stamp -->
+          <div class="env-postmark">
+            <span class="pm-circle">NORTH POLE<br/>★ DEC 25 ★</span>
+            <span class="pm-waves">〰<br/>〰<br/>〰</span>
+          </div>
+          <!-- Festive postage stamp -->
+          <div class="envelope-stamp"><span>🎄</span><small>DEC 25</small></div>
+          <!-- Mini hanging gift tag -->
+          <div class="env-mini-tag"><span>❄ 暖冬特快</span></div>
+          <div class="env-hint">轻触火漆印 · 拆开你的暖冬圣诞夜</div>
+        </div>
+
+        <div class="env-flap" aria-hidden="true">
+          <div class="env-flap-face env-flap-front">
+            <div class="env-tag">✦ MERRY CHRISTMAS · 12.25 ✦</div>
+            <div class="env-to-row">
+              <div id="env-to-text" class="env-to serif">To · 小D</div>
+              <button id="btn-edit-to" class="env-to-edit-btn" type="button" title="编辑收信人昵称">✎</button>
+            </div>
+            <div id="env-to-editor-wrap" class="env-to-editor-wrap hidden">
+              <input id="env-to-input" class="env-to-input" type="text" maxlength="16" placeholder="输入昵称" aria-label="编辑收信人昵称" />
+              <button id="btn-save-to" class="env-to-save-btn" type="button" title="保存">✓</button>
+              <button id="btn-cancel-to" class="env-to-cancel-btn" type="button" title="取消">✕</button>
+            </div>
+            <div class="env-flap-snow">❄</div>
+          </div>
+          <div class="env-flap-face env-flap-back">
+            <span class="env-flap-back-star">✦</span>
+          </div>
+        </div>
+
+        <!-- Tucked holly & evergreen sprig nestled behind the wax seal -->
+        <svg class="env-holly-sprig" viewBox="0 0 140 80" aria-hidden="true">
+          <path d="M70,42 C50,18 26,18 14,34 C30,42 46,52 70,42 Z" fill="#235b3a" stroke="#153c25" stroke-width="1.6"/>
+          <path d="M70,42 C90,18 114,18 126,34 C110,42 94,52 70,42 Z" fill="#2b6b45" stroke="#153c25" stroke-width="1.6"/>
+          <path d="M70,42 C56,56 38,64 26,64 C40,70 58,64 70,46 Z" fill="#1e4c31" stroke="#133320" stroke-width="1.2"/>
+          <path d="M70,42 C84,56 102,64 114,64 C100,70 82,64 70,46 Z" fill="#245c3b" stroke="#133320" stroke-width="1.2"/>
+          <path d="M36,33 L62,40 M104,33 L78,40" stroke="#458a60" stroke-width="1.2" opacity="0.7"/>
+          <circle cx="62" cy="40" r="6.2" fill="#b41c2a"/>
+          <circle cx="78" cy="40" r="6.2" fill="#c92434"/>
+          <circle cx="70" cy="49" r="6.4" fill="#9c1522"/>
+          <circle cx="60" cy="38" r="1.8" fill="#ff9ca3" opacity="0.8"/>
+          <circle cx="76" cy="38" r="1.8" fill="#ff9ca3" opacity="0.8"/>
+        </svg>
+
+        <button id="btn-wax-seal" class="wax-seal-btn" type="button" aria-label="揭开火漆印，打开圣诞信封">
+          <span class="wax-seal-glow" aria-hidden="true"></span>
+          <span class="wax-seal-blob" aria-hidden="true">
+            <svg class="wax-seal-tree" viewBox="0 0 48 48">
+              <path d="M24 14 L31 26 H27 L33.5 35 H26 V40 H22 V35 H14.5 L21 26 H17 Z" />
+              <path d="M24 5 l1.5 3.4 3.4 1.5 -3.4 1.5 -1.5 3.4 -1.5 -3.4 -3.4 -1.5 3.4 -1.5z" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="opening-footer-decor" aria-hidden="true">✦ 2026 · MERRY CHRISTMAS · WITH LOVE ✦</div>
+    <div id="wake-caption" aria-hidden="true"><span class="wake-caption-star">✦</span> 嘘，圣诞夜正在慢慢醒来 <span class="wake-caption-star">✦</span></div>
+  </section>
+
+  <div id="door-flash" aria-hidden="true"></div>
+  <div id="wake-shade" aria-hidden="true"></div>
+
+  <!-- Minimalist Wallpaper Clock Overlay (Toggleable) -->
+  <div id="wallpaper-clock" class="wallpaper-clock">
+    <div id="clock-date" class="clock-date">Friday, December 25</div>
+    <div id="clock-time" class="clock-time">20:25</div>
+  </div>
+
+  <!-- Top-Right Compact Utility Bar: Wall Color Palette + Keepsake / Eggs / Snapshot / Clean -->
+  <div id="top-right-tools" class="top-right-tools hud-layer">
+    <div id="wall-palette" role="group" aria-label="墙壁颜色">
+      <span class="paint-caption">墙色</span>
+      <label title="冬青绿"><input type="radio" name="paint" value="holly" aria-label="冬青绿" checked /><i style="--sample:#547c70"></i></label>
+      <label title="玫瑰陶土"><input type="radio" name="paint" value="clay" aria-label="玫瑰陶土" /><i style="--sample:#ae786d"></i></label>
+      <label title="燕麦奶油"><input type="radio" name="paint" value="oat" aria-label="燕麦奶油" /><i style="--sample:#d3c3a3"></i></label>
+    </div>
+    <div class="tool-pills">
+      <button class="tool-btn" id="btn-heartbox" type="button" title="打开茶几爱心密码盒（加密情书与合照）">💌</button>
+      <button class="tool-btn" id="btn-eggs" type="button" title="查看互动彩蛋清单">🎁 <span id="egg-badge" class="badge">0/14</span></button>
+      <button class="tool-btn active" id="btn-clock" type="button" title="显示/隐藏左上角时钟">🕒</button>
+      <button class="tool-btn" id="btn-snapshot" type="button" title="保存当前高清画面截图 (PNG)">📸</button>
+      <button class="tool-btn" id="btn-clean" type="button" title="纯净壁纸模式（按 H 键或点击右下角恢复）">🖼️</button>
+      <button class="tool-btn" id="btn-replay" type="button" title="重播火漆信封开场">✉️</button>
+    </div>
+  </div>
+
+  <!-- Tabletop Close-Up Return & Sub-View Shelf -->
+  <button id="btn-exit-table" class="exit-table-btn hidden" type="button" title="返回全景客厅 (ESC)">
+    ↩ 返回全景 <kbd>ESC</kbd>
+  </button>
+  <nav id="table-shelf" hidden aria-label="茶几上的玩具">
+    <button type="button" data-view="table">整桌</button>
+    <button type="button" data-view="carousel">木马</button>
+    <button type="button" data-view="santabook">立体书</button>
+    <button type="button" data-view="nutcracker">胡桃夹子</button>
+    <button type="button" data-view="heartbox">爱心密码盒</button>
+    <button type="button" data-view="cookies">曲奇盘</button>
+  </nav>
+
+  <!-- Easter Egg Discovery Drawer -->
+  <aside id="egg-drawer" class="egg-drawer hidden" aria-label="圣诞屋互动彩蛋清单">
+    <div class="drawer-header">
+      <div>
+        <h3>🎁 圣诞屋互动彩蛋清单</h3>
+        <p>点击或拖拽 3D 物件探索互动（已发现 <span id="egg-count">0</span>/<span id="egg-total">14</span>）</p>
+      </div>
+      <button id="btn-close-drawer" class="icon-btn" type="button" title="关闭">✕</button>
+    </div>
+    <ul id="egg-list" class="egg-list">
+      <li data-egg="tree"><span>🎄</span><div><strong>点亮圣诞树 &amp; 3 种灯效</strong><small>切换暖金星芒 / 缤纷霓虹 / 冰雪月光，还能展开 32,000 粒子星云</small></div></li>
+      <li data-egg="star"><span>⭐</span><div><strong>树顶星魔法雨</strong><small>点击树顶金星或「星光」按钮，召唤满屋璀璨星尘雨</small></div></li>
+      <li data-egg="fire"><span>🔥</span><div><strong>壁炉火焰无极调节</strong><small>鼠标放在壁炉区域并上下拖拽，无极控制火势与炉火光影</small></div></li>
+      <li data-egg="gift"><span>🎁</span><div><strong>树下 6 只惊喜礼盒</strong><small>点击任意礼盒，盒盖翻开弹出专属精致藏品与金色礼花</small></div></li>
+      <li data-egg="santabook"><span>📖</span><div><strong>物理铰链立体书</strong><small>点击茶几上的书，封面摊平后星夜背板与雪山小村沿纸折痕立起</small></div></li>
+      <li data-egg="carousel"><span>🎠</span><div><strong>童话旋转木马</strong><small>点击茶几旋转木马，平滑加减速启停旋转</small></div></li>
+      <li data-egg="jib"><span>🐰</span><div><strong>惊喜兔弹簧盒</strong><small>点击茶几上的方盒，摇柄转动、盒盖弹开、小兔弹簧蹦出</small></div></li>
+      <li data-egg="cookies"><span>🍪</span><div><strong>圣诞曲奇点心盘</strong><small>点击茶几上的姜饼曲奇偷吃一口，吃完自动端出全新一盘</small></div></li>
+      <li data-egg="nutcracker"><span>💂</span><div><strong>胡桃夹子士兵</strong><small>点击茶几上的胡桃夹子，它会举臂向你挥手行圣诞礼</small></div></li>
+      <li data-egg="cat"><span>🐈</span><div><strong>炉边打盹的小橘猫</strong><small>轻点软垫上的小橘猫，听它低频呼噜并轻轻歪头晃尾巴</small></div></li>
+      <li data-egg="stocking"><span>🧦</span><div><strong>壁炉上的四只圣诞袜</strong><small>点击任意针织袜，让它阻尼摇晃并响起清脆铃声</small></div></li>
+      <li data-egg="phonograph"><span>🎵</span><div><strong>复古黑胶留声机</strong><small>点击边桌上的黑胶留声机，唱片旋转并奏响温暖八音盒旋律</small></div></li>
+      <li data-egg="window"><span>🦌</span><div><strong>极光夜空与圣诞雪橇</strong><small>点击拱窗切换天色，用开关控制极光或召唤驯鹿雪橇飞过</small></div></li>
+      <li data-egg="heartbox"><span>💌</span><div><strong>爱心密码盒</strong><small>在茶几爱心盒设纪念日密码、写情书放合照，打包成加密 HTML 寄给对方</small></div></li>
+    </ul>
+  </aside>
+
+  <!-- Main Bottom Control Bar: Clean home tabs on wide, focused single-section bar when inside a zone -->
+  <div id="hud-bar" class="hud-layer" data-section="wide">
+    <div class="hud-row hud-main-tabs">
+      <button class="hud-btn active" data-cam="wide" type="button">🏠 全景客厅</button>
+      <button class="hud-btn" data-cam="tree" type="button">🎄 圣诞树</button>
+      <button class="hud-btn" data-cam="hearth" type="button">🔥 壁炉小猫</button>
+      <button class="hud-btn" data-cam="table" type="button">🎠 茶几玩具</button>
+      <button class="hud-btn" data-cam="window" type="button">🌌 极光雪橇</button>
+      <div class="hud-sep"></div>
+      <button class="hud-btn" id="btn-tab-music" data-section-tab="musicbox" type="button">🎵 八音盒</button>
+    </div>
+
+    <!-- Single-section focused bar (replaces main tabs whenever inside tree / hearth / table / musicbox) -->
+    <div class="hud-row hud-active-row">
+      <button class="hud-btn hud-back-btn" id="btn-back-wide" type="button" title="返回全景客厅 (ESC)">↩ 返回全景客厅</button>
+      <div class="hud-sep hud-active-sep"></div>
+
+      <!-- Contextual: 圣诞树 -->
+      <div class="hud-sub-group" data-sub="tree">
+        <button class="hud-btn active" id="btn-tree-toggle" type="button" title="一键点亮/熄灭圣诞树">💡 <span id="tree-btn-text">已点亮</span></button>
+        <button class="hud-btn" id="btn-tree-mode" type="button" title="切换圣诞树灯效模式">✨ <span id="tree-mode-text">暖金星芒</span></button>
+        <button class="hud-btn" id="btn-expand" type="button" title="展开/收拢 32,000 粒子星云 (Space)">✦ 展开星云</button>
+        <button class="hud-btn" id="btn-starburst" type="button" title="释放满屋星尘魔法雨">🌟 星光雨</button>
+        <div class="hud-sep"></div>
+        <button class="hud-btn" id="btn-memory" type="button" title="浏览回忆明信片">🖼️ 明信片</button>
+        <button class="hud-btn" id="btn-upload" type="button" title="上传替换圣诞树照片">📷 上传照片</button>
+      </div>
+
+      <!-- Contextual: 壁炉小猫 (火势改为直接在壁炉区域上下拖拽调节) -->
+      <div class="hud-sub-group" data-sub="hearth">
+        <button class="hud-btn" id="btn-pet-cat" type="button" title="抚摸壁炉边打盹的小橘猫">🐱 抚摸小猫</button>
+        <button class="hud-btn" id="btn-audio" type="button" title="开启壁炉劈啪声与冬夜微风">🔊 炉火声</button>
+      </div>
+
+      <!-- Contextual: 极光雪橇（精简仅保留雪橇召唤按钮） -->
+      <div class="hud-sub-group" data-sub="window">
+        <button class="hud-btn" id="btn-sleigh" type="button" title="召唤驯鹿雪橇飞过拱窗并响起驯鹿铃声">🦌 召唤雪橇</button>
+      </div>
+
+      <!-- Contextual: 八音盒（独立板块，支持多曲目上下切歌与批量导入） -->
+      <div class="hud-sub-group" data-sub="musicbox">
+        <button class="hud-btn" id="btn-music" type="button" title="播放柔和圣诞八音盒（平安夜）">🎵 八音盒旋律</button>
+        <div class="hud-sep"></div>
+        <button class="hud-btn" id="btn-bgm-prev" type="button" title="上一首背景音乐">⏮</button>
+        <button class="hud-btn" id="btn-bgm" type="button" title="单击播放/暂停背景音乐，双击导入多首本地音乐">🎶 <span id="bgm-btn-text">背景音乐</span></button>
+        <button class="hud-btn" id="btn-bgm-next" type="button" title="下一首背景音乐">⏭</button>
+        <button class="hud-btn" id="btn-bgm-import" type="button" title="导入一首或多首本地背景音乐（MP3/WAV/OGG/M4A 等）">📥 导入音乐</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="file-upload" accept="image/*" multiple style="display:none" />
+  <input type="file" id="bgm-file" accept="audio/*" multiple style="display:none" />
+
+  <!-- Subtle Corner Restore Pill (Visible only in Pure Wallpaper Mode) -->
+  <button id="btn-restore-ui" class="restore-pill hidden" type="button" title="恢复交互界面 (快捷键 H)">
+    ✨ 交互菜单
+  </button>
+
+  <!-- Heart Keepsake Password Box Panel -->
+  <section id="ks-panel" class="ks-panel" data-mode="compose" hidden aria-label="爱心密码盒">
+    <div class="ks-head">
+      <span class="ks-seal">❤</span>
+      <h2>爱心密码盒</h2>
+      <button id="ks-close" class="ks-x" type="button" aria-label="关闭爱心密码盒">×</button>
+    </div>
+    <div class="ks-body">
+      <div id="ks-status" class="ks-status" role="status"></div>
+
+      <!-- Compose mode -->
+      <form id="ks-form" autocomplete="off">
+        <p class="ks-intro">写一封暖冬情书，放一张合照，再用只有你们懂的纪念日加密打包成离线 HTML 寄给对方。</p>
+        <div class="ks-pair">
+          <label class="ks-field">收信人
+            <input id="ks-to" type="text" maxlength="24" placeholder="例如：小D" />
+          </label>
+          <label class="ks-field">寄信人
+            <input id="ks-from" type="text" maxlength="24" placeholder="例如：达文西" />
+          </label>
+        </div>
+        <label class="ks-field">祝福正文
+          <textarea id="ks-text" rows="4" placeholder="写下想对TA说的话…"></textarea>
+        </label>
+        <div class="ks-photo-edit">
+          <div class="ks-stamp">
+            <img id="ks-thumb-img" alt="合照缩略图" hidden />
+            <span id="ks-thumb-empty">✿</span>
+          </div>
+          <div class="ks-photo-actions">
+            <label class="ks-file">选择合照<input id="ks-photo" type="file" accept="image/*" /></label>
+            <button id="ks-clear-photo" type="button" hidden>移除照片</button>
+          </div>
+        </div>
+        <div class="ks-pair">
+          <label class="ks-field">暗号密码
+            <input id="ks-pass" type="password" placeholder="如：1225" />
+          </label>
+          <label class="ks-field">密码提示（选填）
+            <input id="ks-hint" type="text" maxlength="40" placeholder="如：第一次看雪的日子" />
+          </label>
+        </div>
+        <div class="ks-row ks-row-wrap">
+          <button id="ks-import" class="ks-secondary" type="button">导入礼物</button>
+          <input id="ks-import-file" type="file" accept=".html,.htm,.json" hidden />
+          <button id="ks-save" class="ks-secondary" type="button">保存草稿</button>
+          <button id="ks-preview" class="ks-secondary" type="button">预览信笺</button>
+        </div>
+        <button id="ks-pack" class="ks-gift-pack" type="button">🎁 AES-256 加密打包送给对方 (.html)</button>
+      </form>
+
+      <!-- Locked mode -->
+      <section id="ks-sec-lock" hidden>
+        <p class="ks-intro">这是一只被火漆封好的爱心密码盒，请输入约定好的暗号解锁阅读。</p>
+        <p id="ks-lock-hint" class="ks-hint"></p>
+        <label class="ks-field">输入密码
+          <input id="ks-lock-pass" type="password" placeholder="请输入暗号密码" />
+        </label>
+        <div class="ks-row">
+          <button id="ks-back-compose" class="ks-secondary" type="button">切换编辑</button>
+          <button id="ks-unlock" class="ks-primary" type="button">解开密码盒</button>
+        </div>
+      </section>
+
+      <!-- Opening envelope tray mode -->
+      <section id="ks-sec-open" hidden>
+        <div class="ks-tray">
+          <div id="ks-tray-photo" class="ks-tray-photo" hidden><img id="ks-tray-img" alt="附带合照" /></div>
+          <button id="ks-envelope" class="ks-envelope" type="button" aria-label="轻点火漆印拆开信笺">
+            <span class="ks-flap"></span>
+            <span class="ks-envelope-seal">✦</span>
+          </button>
+        </div>
+        <p class="ks-tray-caption">轻点信封上的火漆印，展开专属信笺</p>
+      </section>
+
+      <!-- Parchment multi-page reader mode -->
+      <section id="ks-sec-read" hidden>
+        <div class="ks-reader">
+          <canvas id="ks-page-canvas" class="ks-page"></canvas>
+          <div class="ks-pager">
+            <button id="ks-pg-prev" type="button" aria-label="上一页">‹</button>
+            <span id="ks-pg-num">1 / 1</span>
+            <button id="ks-pg-next" type="button" aria-label="下一页">›</button>
+          </div>
+          <div class="ks-card-tools">
+            <label class="ks-include"><input id="ks-include-photo" type="checkbox" checked /> 附上合照页</label>
+            <div class="ks-card-actions">
+              <button id="ks-save-card" class="ks-primary" type="button">保存信笺 PNG</button>
+            </div>
+          </div>
+          <div class="ks-reader-return">
+            <button id="ks-edit-again" type="button">返回编辑爱心盒</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div id="hover-tip"></div>
+  <div id="toast"></div>
+
+  <!-- Vintage Postcard Lightbox -->
+  <div id="memory-modal">
+    <div class="postcard-frame">
+      <div class="postcard-inner">
+        <div class="pc-img-wrap"><img id="pc-img" src="" alt="冬日回忆" /></div>
+        <div class="pc-meta">
+          <div id="pc-cap" class="pc-cap serif"></div>
+          <div id="pc-date" class="pc-date"></div>
+        </div>
+        <div class="pc-controls">
+          <div>
+            <button id="pc-prev" class="pc-btn" type="button">‹ 上一张</button>
+            <span id="pc-counter" class="pc-counter">1 / 4</span>
+            <button id="pc-next" class="pc-btn" type="button">下一张 ›</button>
+          </div>
+          <button id="pc-close" class="pc-btn" type="button">✕ 关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
