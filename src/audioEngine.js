@@ -17,6 +17,42 @@ const SILENT_NIGHT = [
   [392.0, 0.22], [392.0, 0.22], [440.0, 0.42], [587.33, 0.42], [493.88, 0.42], [523.25, 1.2], [0, 1.2]
 ];
 
+const OPENING_BEAT_MS = 320;
+const OPENING_CHORDS = {
+  C:  [261.63, 329.63, 392.00],
+  F:  [261.63, 349.23, 440.00],
+  G:  [246.94, 293.66, 392.00],
+  G7: [246.94, 293.66, 349.23, 392.00],
+  Dm: [293.66, 349.23, 440.00]
+};
+// Format: [melodyHz, beats, strong, bassHz, midChord]
+const OPENING_SCORE = [
+  // ---- CHORUS (Part 1) ----
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, OPENING_CHORDS.C],
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, OPENING_CHORDS.C],
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [783.99, 1, 0, 0, null], [523.25, 1.5, 1, 130.81, OPENING_CHORDS.C], [587.33, 0.5, 0, 0, null], [659.25, 4, 1, 98.00, OPENING_CHORDS.C],
+  [698.46, 1, 1, 174.61, OPENING_CHORDS.F],  [698.46, 1, 0, 0, null], [698.46, 1.5, 1, 130.81, OPENING_CHORDS.F], [698.46, 0.5, 0, 0, null],
+  [698.46, 1, 1, 174.61, OPENING_CHORDS.F],  [659.25, 1, 0, 0, null], [659.25, 1, 1, 130.81, OPENING_CHORDS.C], [659.25, 0.5, 0, 0, null], [659.25, 0.5, 0, 0, null],
+  [659.25, 1, 1, 146.83, OPENING_CHORDS.Dm], [587.33, 1, 0, 0, null], [587.33, 1, 1, 110.00, OPENING_CHORDS.Dm], [659.25, 1, 0, 0, null], [587.33, 2, 1, 98.00, OPENING_CHORDS.G], [783.99, 2, 1, 98.00, OPENING_CHORDS.G7],
+  // ---- CHORUS (Part 2) ----
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, OPENING_CHORDS.C],
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, OPENING_CHORDS.C],
+  [659.25, 1, 1, 130.81, OPENING_CHORDS.C],  [783.99, 1, 0, 0, null], [523.25, 1.5, 1, 130.81, OPENING_CHORDS.C], [587.33, 0.5, 0, 0, null], [659.25, 4, 1, 98.00, OPENING_CHORDS.C],
+  [698.46, 1, 1, 174.61, OPENING_CHORDS.F],  [698.46, 1, 0, 0, null], [698.46, 1.5, 1, 130.81, OPENING_CHORDS.F], [698.46, 0.5, 0, 0, null],
+  [698.46, 1, 1, 174.61, OPENING_CHORDS.F],  [659.25, 1, 0, 0, null], [659.25, 1, 1, 130.81, OPENING_CHORDS.C], [659.25, 0.5, 0, 0, null], [659.25, 0.5, 0, 0, null],
+  [783.99, 1, 1, 98.00, OPENING_CHORDS.G],   [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, OPENING_CHORDS.G7], [587.33, 1, 0, 0, null], [523.25, 3, 1, 130.81, OPENING_CHORDS.C],
+  [0, 1, 0, 98.00, OPENING_CHORDS.C],
+  // ---- FULL VERSE ("Dashing through the snow...") ----
+  [392.00, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, OPENING_CHORDS.C], [523.25, 1, 0, 0, null], [392.00, 3, 1, 130.81, OPENING_CHORDS.C], [392.00, 0.5, 0, 0, null], [392.00, 0.5, 0, 0, null],
+  [392.00, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, OPENING_CHORDS.C], [523.25, 1, 0, 0, null], [440.00, 3, 1, 174.61, OPENING_CHORDS.F], [0, 1, 0, 130.81, OPENING_CHORDS.F],
+  [440.00, 1, 1, 174.61, OPENING_CHORDS.F],  [698.46, 1, 0, 0, null], [659.25, 1, 1, 174.61, OPENING_CHORDS.F], [587.33, 1, 0, 0, null], [493.88, 3, 1, 98.00, OPENING_CHORDS.G], [0, 1, 0, 146.83, OPENING_CHORDS.G7],
+  [783.99, 1, 1, 98.00, OPENING_CHORDS.G],   [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, OPENING_CHORDS.G7], [587.33, 1, 0, 0, null], [659.25, 3, 1, 130.81, OPENING_CHORDS.C], [0, 1, 0, 98.00, OPENING_CHORDS.C],
+  [392.00, 1, 1, 130.81, OPENING_CHORDS.C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, OPENING_CHORDS.C], [523.25, 1, 0, 0, null], [440.00, 3, 1, 174.61, OPENING_CHORDS.F], [440.00, 1, 0, 130.81, OPENING_CHORDS.F],
+  [440.00, 1, 1, 174.61, OPENING_CHORDS.F],  [698.46, 1, 0, 0, null], [659.25, 1, 1, 130.81, OPENING_CHORDS.C], [587.33, 1, 0, 0, null], [783.99, 1, 1, 98.00, OPENING_CHORDS.G], [783.99, 1, 0, 0, null], [783.99, 1, 1, 146.83, OPENING_CHORDS.G], [783.99, 1, 0, 0, null],
+  [880.00, 1, 1, 174.61, OPENING_CHORDS.F],  [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, OPENING_CHORDS.G7], [587.33, 1, 0, 0, null], [523.25, 2, 1, 130.81, OPENING_CHORDS.C], [783.99, 2, 1, 98.00, OPENING_CHORDS.G],
+  [0, 1, 0, 130.81, OPENING_CHORDS.C]
+];
+
 export class CabinAudioEngine {
   constructor() {
     this.ctx = null;
@@ -30,8 +66,6 @@ export class CabinAudioEngine {
     this.openingComp = null;
     this.openingWet = null;
     this.openingDry = null;
-    this.prevOpeningChordKey = '';
-    this.enabled = false;
     this.ambienceOn = false;
     this.musicOn = false;
     this.bgmOn = false;
@@ -40,10 +74,8 @@ export class CabinAudioEngine {
     this.openingTimer = null;
     this.openingStep = 0;
     this.openingActive = false;
-    this.openingMuted = false;
     this.onOpeningNote = null;
     this.customAudio = null;
-    this.customAudioUrl = null;
     this.customTrackName = '';
     this.bgmPlaylist = []; // [{ name, url, isBlob, size }]
     this.bgmTrackIdx = 0;
@@ -263,11 +295,6 @@ export class CabinAudioEngine {
     return added;
   }
 
-  loadCustomBgm(file) {
-    const added = this.addCustomBgmFiles([file], true);
-    return added[0] || this.customTrackName || '';
-  }
-
   playBgmTrack(idx, fadeMs = 1200) {
     if (!this.bgmPlaylist.length) return '';
     const len = this.bgmPlaylist.length;
@@ -468,10 +495,9 @@ export class CabinAudioEngine {
     if (this.openingActive) return;
     this.openingActive = true;
     this.openingStep = 0;
-    this.prevOpeningChordKey = '';
     if (this.openingGain && this.ctx) {
       this.openingGain.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.openingGain.gain.setTargetAtTime(this.openingMuted ? 0 : 0.42, this.ctx.currentTime, 0.12);
+      this.openingGain.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.12);
     }
     this.openingTimer = setTimeout(() => this.stepOpeningJingle(), 80);
   }
@@ -480,20 +506,12 @@ export class CabinAudioEngine {
     if (!this.openingActive) return;
     this.init();
     if (this.openingGain && this.ctx) {
-      this.openingGain.gain.setTargetAtTime(this.openingMuted ? 0 : 0.42, this.ctx.currentTime, 0.1);
-    }
-  }
-
-  setOpeningMuted(muted) {
-    this.openingMuted = !!muted;
-    if (this.openingGain && this.ctx) {
-      this.openingGain.gain.setTargetAtTime(this.openingMuted ? 0 : 0.42, this.ctx.currentTime, 0.08);
+      this.openingGain.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.1);
     }
   }
 
   stopOpeningJingleBells(fadeSec = 0.9) {
     this.openingActive = false;
-    this.prevOpeningChordKey = '';
     if (this.openingTimer) {
       clearTimeout(this.openingTimer);
       this.openingTimer = null;
@@ -505,7 +523,7 @@ export class CabinAudioEngine {
 
   // Weighted acoustic grand-piano voice: pure stretched partials + felt hammer transient + warm filter roll-off
   playPianoNote(freq, durSec = 0.9, velocity = 0.7, register = 'mid', startTime = null) {
-    if (!this.ctx || this.ctx.state !== 'running' || this.openingMuted || !freq) return;
+    if (!this.ctx || this.ctx.state !== 'running' || !freq) return;
     const t0 = startTime === null ? this.ctx.currentTime : startTime;
     const isBass = register === 'bass';
     const isHigh = register === 'treble';
@@ -569,7 +587,7 @@ export class CabinAudioEngine {
 
   // Cool-toned wintry tail beat: crisp glassy frost chime + delicate airy snow shimmer
   playCoolTailBeat(chord, delaySec, intensity = 1.0, phraseEnd = false) {
-    if (!this.ctx || this.ctx.state !== 'running' || this.openingMuted || !chord || !chord.length) return;
+    if (!this.ctx || this.ctx.state !== 'running' || !chord || !chord.length) return;
     const t0 = this.ctx.currentTime + delaySec;
     const out = this.stageBuses?.tail || this.openingGain;
     // Choose a high pure crystalline tone from the current chord (2 octaves up -> cool blue-silver sparkle)
@@ -614,45 +632,10 @@ export class CabinAudioEngine {
 
   stepOpeningJingle() {
     if (!this.openingActive) return;
-    // Clean, Rich 3-Register Heavy Grand Piano "Jingle Bells" + Cool Wintry Tail Beat
-    // Format: [melodyHz, beats, strong, bassHz, midChord]
-    const BEAT_MS = 320;
-    const C  = [261.63, 329.63, 392.00];
-    const F  = [261.63, 349.23, 440.00];
-    const G  = [246.94, 293.66, 392.00];
-    const G7 = [246.94, 293.66, 349.23, 392.00];
-    const Dm = [293.66, 349.23, 440.00];
-
-    const SCORE = [
-      // ---- CHORUS (Part 1) ----
-      [659.25, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, C],
-      [659.25, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, C],
-      [659.25, 1, 1, 130.81, C],  [783.99, 1, 0, 0, null], [523.25, 1.5, 1, 130.81, C], [587.33, 0.5, 0, 0, null], [659.25, 4, 1, 98.00, C],
-      [698.46, 1, 1, 174.61, F],  [698.46, 1, 0, 0, null], [698.46, 1.5, 1, 130.81, F], [698.46, 0.5, 0, 0, null],
-      [698.46, 1, 1, 174.61, F],  [659.25, 1, 0, 0, null], [659.25, 1, 1, 130.81, C], [659.25, 0.5, 0, 0, null], [659.25, 0.5, 0, 0, null],
-      [659.25, 1, 1, 146.83, Dm], [587.33, 1, 0, 0, null], [587.33, 1, 1, 110.00, Dm], [659.25, 1, 0, 0, null], [587.33, 2, 1, 98.00, G], [783.99, 2, 1, 98.00, G7],
-      // ---- CHORUS (Part 2) ----
-      [659.25, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, C],
-      [659.25, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [659.25, 2, 1, 98.00, C],
-      [659.25, 1, 1, 130.81, C],  [783.99, 1, 0, 0, null], [523.25, 1.5, 1, 130.81, C], [587.33, 0.5, 0, 0, null], [659.25, 4, 1, 98.00, C],
-      [698.46, 1, 1, 174.61, F],  [698.46, 1, 0, 0, null], [698.46, 1.5, 1, 130.81, F], [698.46, 0.5, 0, 0, null],
-      [698.46, 1, 1, 174.61, F],  [659.25, 1, 0, 0, null], [659.25, 1, 1, 130.81, C], [659.25, 0.5, 0, 0, null], [659.25, 0.5, 0, 0, null],
-      [783.99, 1, 1, 98.00, G],   [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, G7], [587.33, 1, 0, 0, null], [523.25, 3, 1, 130.81, C],
-      [0, 1, 0, 98.00, C],
-      // ---- FULL VERSE ("Dashing through the snow...") ----
-      [392.00, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, C], [523.25, 1, 0, 0, null], [392.00, 3, 1, 130.81, C], [392.00, 0.5, 0, 0, null], [392.00, 0.5, 0, 0, null],
-      [392.00, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, C], [523.25, 1, 0, 0, null], [440.00, 3, 1, 174.61, F], [0, 1, 0, 130.81, F],
-      [440.00, 1, 1, 174.61, F],  [698.46, 1, 0, 0, null], [659.25, 1, 1, 174.61, F], [587.33, 1, 0, 0, null], [493.88, 3, 1, 98.00, G], [0, 1, 0, 146.83, G7],
-      [783.99, 1, 1, 98.00, G],   [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, G7], [587.33, 1, 0, 0, null], [659.25, 3, 1, 130.81, C], [0, 1, 0, 98.00, C],
-      [392.00, 1, 1, 130.81, C],  [659.25, 1, 0, 0, null], [587.33, 1, 1, 98.00, C], [523.25, 1, 0, 0, null], [440.00, 3, 1, 174.61, F], [440.00, 1, 0, 130.81, F],
-      [440.00, 1, 1, 174.61, F],  [698.46, 1, 0, 0, null], [659.25, 1, 1, 130.81, C], [587.33, 1, 0, 0, null], [783.99, 1, 1, 98.00, G], [783.99, 1, 0, 0, null], [783.99, 1, 1, 146.83, G], [783.99, 1, 0, 0, null],
-      [880.00, 1, 1, 174.61, F],  [783.99, 1, 0, 0, null], [698.46, 1, 1, 146.83, G7], [587.33, 1, 0, 0, null], [523.25, 2, 1, 130.81, C], [783.99, 2, 1, 98.00, G],
-      [0, 1, 0, 130.81, C]
-    ];
-    const idx = this.openingStep % SCORE.length;
-    const [freq, beats, strong, bassHz, chord] = SCORE[idx];
+    const idx = this.openingStep % OPENING_SCORE.length;
+    const [freq, beats, strong, bassHz, chord] = OPENING_SCORE[idx];
     this.openingStep++;
-    const durMs = beats * BEAT_MS;
+    const durMs = beats * OPENING_BEAT_MS;
     const durSec = durMs / 1000;
     const isChorus = idx < 52;
     const isPhraseEnd = beats >= 2.0;
@@ -665,7 +648,6 @@ export class CabinAudioEngine {
       if (strong) {
         this.playPianoNote(bassHz * 0.5, durSec * 1.6, 0.56 * velBase, 'bass', now); // rich sub-octave piano weight
       }
-      this.prevOpeningChordKey = chord ? chord.join(',') : this.prevOpeningChordKey;
     }
 
     // 2) 中声部 (Clean open-voiced inner piano chord — gentle rolled attack on phrase starts)

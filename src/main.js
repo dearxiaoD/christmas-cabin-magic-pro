@@ -79,8 +79,6 @@ function applyWallPalette(key) {
 const sleigh3D = createSantaSleigh3D();
 let sleighT = -1; // < 0 means idle; 0..1 flies across the arched window sky
 let popupBookRig = null;
-let auroraOn = true;
-let auroraBlend = 1;
 let flameLevel = 0.72;
 let heartBox3D = null;
 let keepsakeCtrl = null;
@@ -1206,7 +1204,6 @@ const PRESETS = {
 };
 const TABLE_VIEWS = new Set(['table', 'carousel', 'santabook', 'nutcracker', 'heartbox', 'cookies']);
 
-const exitTableBtn = document.getElementById('btn-exit-table');
 const tableShelfEl = document.getElementById('table-shelf');
 const hudBarEl = document.getElementById('hud-bar');
 const tabMusicBtn = document.getElementById('btn-tab-music');
@@ -1230,7 +1227,6 @@ function flyTo(k) {
   };
   const isTableView = TABLE_VIEWS.has(k);
   setHudSection(isTableView ? 'table' : k);
-  if (exitTableBtn) exitTableBtn.classList.add('hidden'); // unified "↩ 返回全景客厅" lives in #hud-bar
   if (tableShelfEl) {
     tableShelfEl.hidden = !isTableView;
     tableShelfEl.querySelectorAll('button').forEach((btn) => {
@@ -1344,8 +1340,7 @@ eggListItems.forEach((li) => {
   });
 });
 
-// ================= Tabletop Shelf & Exit Pill =================
-exitTableBtn?.addEventListener('click', () => flyTo('wide'));
+// ================= Tabletop Sub-View Shelf =================
 tableShelfEl?.querySelectorAll('button').forEach((btn) => {
   btn.addEventListener('click', () => {
     const v = btn.dataset.view;
@@ -2322,10 +2317,8 @@ function animate() {
     fireShaderMats[i].uniforms.uTime.value = t;
     if (fireShaderMats[i].uniforms.uBright) fireShaderMats[i].uniforms.uBright.value = wakeFactors.fire * flameLevel;
   }
-  auroraBlend += ((auroraOn ? 1 : 0) - auroraBlend) * Math.min(1, dt * 2.8);
   if (skyShaderMat) {
     skyShaderMat.uniforms.uTime.value = t;
-    skyShaderMat.uniforms.uAuroraOn.value = auroraBlend;
   }
   if (sleighT >= 0) {
     sleighT += dt / 8.2;

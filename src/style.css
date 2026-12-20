@@ -2,7 +2,6 @@
 :root {
   --glass-bg: rgba(24, 14, 8, 0.78);
   --gold-border: rgba(235, 185, 95, 0.36);
-  --gold-strong: #f2c86b;
   --gold-soft: #fce7bc;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
@@ -144,190 +143,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #090604; c
 #opening-overlay.is-entering .opening-garland,
 #opening-overlay.is-entering .opening-bokeh,
 #opening-overlay.is-entering #opening-snow,
-#opening-overlay.is-entering .opening-art-layer,
-#opening-overlay.is-entering .opening-stage-sprites,
 #opening-overlay.is-entering .opening-footer-decor { opacity: 0; }
-
-/* ---- Full-Bleed Refined Flat-Cartoon Storybook Backdrop Layer ---- */
-.opening-art-layer {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  transition: opacity 0.65s ease;
-}
-.opening-art-img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center bottom;
-  display: block; transform-origin: 50% 58%;
-  filter: brightness(calc(0.95 + var(--music-pulse) * 0.12)) saturate(calc(1.0 + var(--music-peak) * 0.08));
-  animation: artBreathe 9s ease-in-out infinite alternate;
-  transition: filter 0.35s ease-out;
-}
-@keyframes artBreathe {
-  from { transform: scale(1.012); }
-  to   { transform: scale(1.036); }
-}
-.opening-art-scrim {
-  position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 36% 42% at 50% 55%, rgba(12, 26, 40, 0.30) 0%, rgba(12, 26, 40, 0.06) 65%, rgba(8, 16, 28, 0.16) 100%);
-}
-.opening-twinkle-notes {
-  position: fixed; right: clamp(56px, 10vw, 152px); bottom: clamp(190px, 37vh, 300px);
-  pointer-events: none; font-size: 20px; font-weight: 700; color: #ffe699;
-  text-shadow: 0 0 12px rgba(255, 208, 96, 0.95);
-}
-.elf-note {
-  position: absolute; opacity: 0; transform: translate(0, 0) scale(0.7);
-}
-.elf-note.is-pop {
-  animation: noteFloat 1.25s ease-out forwards;
-}
-.elf-note.n2 { right: 20px; top: -12px; font-size: 16px; color: #d6f0ff; text-shadow: 0 0 12px rgba(176, 226, 255, 0.95); }
-.elf-note.n3 { right: -10px; top: 8px; font-size: 15px; color: #ffe9aa; }
-@keyframes noteFloat {
-  0%   { opacity: 0; transform: translate(0, 8px) scale(0.65) rotate(-12deg); }
-  22%  { opacity: 1; }
-  100% { opacity: 0; transform: translate(14px, -42px) scale(1.22) rotate(14deg); }
-}
-
-/* ---- Serene, Organic 60fps Physics-Driven Flat-Cartoon Sprites ---- */
-.opening-stage-sprites {
-  position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
-  transition: opacity 0.65s ease;
-}
-.sp-wrap { position: fixed; pointer-events: none; }
-.sp-img {
-  width: 100%; height: auto; display: block; position: relative; z-index: 1;
-  filter: drop-shadow(0 8px 14px rgba(10, 22, 36, 0.34));
-  will-change: transform;
-}
-.sp-flip-x { transform: scaleX(-1); }
-
-/* Soft grounded snow contact shadows so characters sit naturally ON the snowdrift */
-.sp-ground-shadow {
-  position: absolute; left: 50%; bottom: -4px; width: 78%; height: 18px; z-index: 0;
-  transform: translateX(-50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(24, 52, 84, 0.34) 0%, rgba(24, 52, 84, 0) 72%);
-}
-.sp-ground-shadow.sm { width: 72%; height: 13px; bottom: -3px; }
-.sp-ground-shadow.xs { width: 68%; height: 10px; bottom: -2px; }
-
-/* Sleigh & 2 Reindeer: slow, majestic, silky gliding sweep across the moon sky (NO jerky bobbing!) */
-.sp-sleigh-glide {
-  position: fixed; left: 0; top: clamp(22px, 5vh, 62px);
-  width: clamp(248px, 27vw, 372px);
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 10px 20px rgba(8, 18, 32, 0.38));
-}
-.sp-sleigh-rudolph-glow {
-  position: absolute; right: 2%; top: 15%; width: 12%; aspect-ratio: 1; z-index: 2;
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 118, 110, 0.92) 0%, rgba(255, 64, 60, 0.36) 44%, rgba(255, 48, 48, 0) 75%);
-  animation: rudolphBreath 2.6s ease-in-out infinite alternate;
-}
-@keyframes rudolphBreath {
-  from { opacity: 0.48; transform: scale(0.86); }
-  to   { opacity: 1;    transform: scale(1.18); }
-}
-
-/* Left: Majestic Christmas Tree (subtle slow wind sway + living incandescent fairy bulbs!) */
-.sp-tree-wrap {
-  left: clamp(24px, 4.5vw, 88px); bottom: clamp(28px, 6vh, 66px);
-  width: clamp(160px, 18.5vw, 260px);
-}
-.sp-tree {
-  transform-origin: bottom center;
-  filter: drop-shadow(0 12px 22px rgba(8, 20, 34, 0.42)) brightness(calc(0.96 + var(--music-pulse) * 0.08));
-  transition: filter 0.45s ease-out;
-}
-.sp-tree-star-halo {
-  position: absolute; left: 50%; top: 3%; width: 44%; aspect-ratio: 1; z-index: 0;
-  transform: translate(-50%, -22%) scale(calc(0.90 + var(--music-pulse) * 0.34 + var(--music-peak) * 0.24));
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 248, 204, 0.85) 0%, rgba(255, 206, 86, 0.36) 40%, rgba(255, 192, 72, 0) 72%);
-  opacity: calc(0.45 + var(--music-pulse) * 0.48);
-  transition: transform 0.38s ease-out, opacity 0.4s ease-out;
-}
-.sp-tree-lights {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-}
-.sp-tree-lights i {
-  position: absolute; width: 9px; height: 9px; border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #fff8d6 0%, #ffd56b 45%, rgba(255, 196, 68, 0) 78%);
-  box-shadow: 0 0 12px rgba(255, 224, 128, 0.85);
-  animation: fairyTwinkle 3.2s ease-in-out infinite alternate;
-}
-.sp-tree-lights i:nth-child(3n) {
-  background: radial-gradient(circle, #ffffff 0%, #cfefff 45%, rgba(168, 224, 255, 0) 78%);
-  box-shadow: 0 0 12px rgba(178, 228, 255, 0.82);
-}
-@keyframes fairyTwinkle {
-  0%   { opacity: 0.22; transform: translate(-50%, -50%) scale(0.75); }
-  50%  { opacity: 0.96; transform: translate(-50%, -50%) scale(1.22); }
-  100% { opacity: 0.38; transform: translate(-50%, -50%) scale(0.88); }
-}
-
-/* Gingerbread Cookie Men: grounded gentle music-box sway driven by JS spring physics */
-.sp-ginger-l-wrap {
-  left: clamp(148px, 18.2vw, 290px); bottom: clamp(20px, 4.4vh, 48px);
-  width: clamp(74px, 8.6vw, 120px);
-}
-.sp-ginger-r-wrap {
-  right: clamp(8px, 1.5vw, 34px); bottom: clamp(10px, 2vh, 26px);
-  width: clamp(58px, 6.4vw, 90px);
-}
-.sp-ginger { transform-origin: bottom center; }
-
-/* Candy Canes & Golden Bells: quiet ornament poise with soft brass chime glow on peaks */
-.sp-bells-l-wrap {
-  left: clamp(4px, 1.2vw, 32px); bottom: clamp(12px, 2.2vh, 28px);
-  width: clamp(76px, 8.2vw, 118px);
-}
-.sp-bells-r-wrap {
-  right: clamp(210px, 24.5vw, 368px); bottom: clamp(12px, 2.2vh, 28px);
-  width: clamp(58px, 6.2vw, 88px);
-}
-.sp-bells { transform-origin: 50% 24%; }
-.sp-bell-aura {
-  position: absolute; left: 50%; top: 58%; width: 96%; aspect-ratio: 1; z-index: 0;
-  transform: translate(-50%, -50%) scale(calc(0.75 + var(--music-peak) * 0.42 + var(--music-pulse) * 0.16));
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 232, 142, 0.56) 0%, rgba(255, 198, 72, 0.16) 44%, rgba(255, 180, 56, 0) 72%);
-  opacity: calc(0.18 + var(--music-pulse) * 0.48 + var(--music-peak) * 0.32);
-  transition: transform 0.36s ease-out, opacity 0.42s ease-out;
-}
-
-/* Right: Grounded Snowman & Gentle Caroler Child (smooth continuous spring physics!) */
-.sp-snowman-wrap {
-  right: clamp(124px, 15.2vw, 242px); bottom: clamp(28px, 6vh, 66px);
-  width: clamp(118px, 13.4vw, 188px);
-}
-.sp-snowman { transform-origin: bottom center; }
-
-.sp-caroler-wrap {
-  right: clamp(22px, 4.2vw, 80px); bottom: clamp(22px, 4.8vh, 52px);
-  width: clamp(102px, 11.4vw, 160px);
-}
-.sp-caroler { transform-origin: bottom center; }
-.sp-caroler-bell-glow {
-  position: absolute; left: 22%; top: 14%; width: 38%; aspect-ratio: 1; z-index: 2;
-  transform: translate(-50%, -50%) scale(calc(0.72 + var(--music-pulse) * 0.45));
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 246, 192, 0.85) 0%, rgba(255, 212, 92, 0.28) 45%, rgba(255, 192, 68, 0) 74%);
-  opacity: calc(0.24 + var(--music-pulse) * 0.56);
-  transition: transform 0.32s ease-out, opacity 0.36s ease-out;
-}
-
-@media (max-width: 920px) {
-  .sp-tree-wrap { left: -8px; bottom: 24px; width: 120px; }
-  .sp-ginger-l-wrap { left: 86px; bottom: 16px; width: 62px; }
-  .sp-bells-l-wrap { left: 2px; bottom: 8px; width: 58px; }
-  .sp-snowman-wrap { right: 86px; bottom: 26px; width: 98px; }
-  .sp-caroler-wrap { right: 6px; bottom: 20px; width: 88px; }
-  .sp-ginger-r-wrap { display: none; }
-  .sp-bells-r-wrap { right: 170px; bottom: 10px; width: 48px; }
-  .sp-sleigh-glide { top: 44px; width: 224px; }
-}
 .opening-scene { z-index: 4; }
 .open-top-btn { z-index: 8; }
 #opening-overlay.hidden-stage { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -798,29 +614,11 @@ body.waking #wallpaper-clock { opacity: 0; pointer-events: none; }
 .hud-btn.active { background: rgba(226,156,56,0.42); border-color: rgba(255,212,126,0.72); color: #fff8e6; box-shadow: 0 0 12px rgba(242,200,107,0.25); }
 .hud-btn.is-dim { opacity: 0.45; }
 
-.flame-control {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-  border-radius: 999px; background: rgba(255,132,42,0.14); border: 1px solid rgba(255,164,78,0.32);
-}
-.flame-ico { font-size: 13px; }
-#flame-slider {
-  -webkit-appearance: none; appearance: none; width: clamp(72px, 8vw, 108px); height: 5px;
-  border-radius: 999px; background: linear-gradient(90deg, #4b2316, #e86a1c 55%, #ffd26a);
-  outline: none; cursor: pointer;
-}
-#flame-slider::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff8dc, #ff9933);
-  border: 2px solid #fff3d6; box-shadow: 0 0 10px rgba(255,152,48,0.85);
-}
-.flame-val { font-size: 11px; font-variant-numeric: tabular-nums; color: #ffd9a0; min-width: 30px; text-align: right; font-weight: 600; }
-
 /* Pure Wallpaper Mode */
 body.clean-mode #hud-bar,
 body.clean-mode #top-right-tools,
 body.clean-mode #egg-drawer,
-body.clean-mode #table-shelf,
-body.clean-mode #btn-exit-table { opacity: 0; pointer-events: none; transform: translateY(12px); }
+body.clean-mode #table-shelf { opacity: 0; pointer-events: none; transform: translateY(12px); }
 body.clean-mode #hud-bar { transform: translate(-50%, 16px); }
 body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
 .restore-pill {
@@ -833,15 +631,7 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
 .restore-pill:hover { opacity: 1 !important; background: rgba(26,16,11,0.86); }
 .hidden { display: none !important; }
 
-/* Tabletop Close-up Return & Shelf */
-.exit-table-btn {
-  position: fixed; top: clamp(86px, 11vh, 110px); left: clamp(16px, 2.4vw, 34px); z-index: 35;
-  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px;
-  background: rgba(24,15,11,0.84); border: 1px solid rgba(250,210,128,0.52);
-  color: #fff2d8; font-size: 12.5px; font-weight: 600; cursor: pointer; backdrop-filter: blur(12px);
-}
-.exit-table-btn:hover { background: rgba(210,138,44,0.42); }
-.exit-table-btn kbd { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(255,236,200,0.18); font-family: inherit; }
+/* Tabletop Sub-View Shelf */
 #table-shelf {
   position: fixed; top: clamp(86px, 11vh, 108px); left: clamp(16px, 2.4vw, 34px); z-index: 34;
   display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; max-width: calc(100vw - 32px);
