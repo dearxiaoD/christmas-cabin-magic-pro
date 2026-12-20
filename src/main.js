@@ -139,46 +139,40 @@ wrap.appendChild(renderer.domElement);
 const pmrem = new THREE.PMREMGenerator(renderer);
 pmrem.compileEquirectangularShader();
 
-// Baseline environment lighting for the HDRI (scaled by the slow-wake timeline).
-let envBaseIntensity = 0.65;
+const loaderEl = document.getElementById('loader');
+const loaderTextEl = document.getElementById('loader-text');
+let cabinReady = false;
+let pendingEnterAction = null;
+let hdrUpgradeStarted = false;
 
-async function assetExists(url) {
-  try {
-    const res = await fetch(url, { method: 'HEAD' });
-    if (!res.ok) return false;
-    const ct = (res.headers.get('content-type') || '').toLowerCase();
-    return !ct.includes('text/html');
-  } catch {
-    return false;
-  }
-}
+// Baseline environment lighting (instant RoomEnvironment; 5.7 MB 2K HDR lazy-loads after cabin mounts)
+let envBaseIntensity = 0.55;
 
 function setFallbackEnv() {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   envBaseIntensity = 0.55;
   if ('environmentIntensity' in scene) scene.environmentIntensity = envBaseIntensity;
 }
+setFallbackEnv();
 
-// Load real Poly Haven 2K HDRI if present; avoid Vite SPA HTML fallback errors
-(async () => {
-  const hdrUrl = './hdr/warm_cabin_2k.hdr';
-  if (await assetExists(hdrUrl)) {
-    new RGBELoader().load(
-      hdrUrl,
-      (hdr) => {
-        hdr.mapping = THREE.EquirectangularReflectionMapping;
-        scene.environment = pmrem.fromEquirectangular(hdr).texture;
-        envBaseIntensity = 0.65;
-        if ('environmentIntensity' in scene) scene.environmentIntensity = envBaseIntensity;
-        hdr.dispose();
-      },
-      undefined,
-      setFallbackEnv
-    );
-  } else {
-    setFallbackEnv();
-  }
-})();
+function loadHdrUpgrade() {
+  if (hdrUpgradeStarted) return;
+  const conn = navigator.connection;
+  if (conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(conn.effectiveType || ''))) return;
+  hdrUpgradeStarted = true;
+  new RGBELoader().load(
+    './hdr/warm_cabin_2k.hdr',
+    (hdr) => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      scene.environment = pmrem.fromEquirectangular(hdr).texture;
+      envBaseIntensity = 0.65;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = envBaseIntensity * (wakeFactors ? wakeFactors.ambient : 1);
+      hdr.dispose();
+    },
+    undefined,
+    () => {} // RoomEnvironment fallback is already active
+  );
+}
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -420,9 +414,9 @@ function loadPBRSet(basePath, repeatX, repeatY) {
   };
 }
 
-// Draco-enabled GLTFLoader
+// Self-hosted Draco decoder (eliminates slow/blocked gstatic.com CDN dependency!)
 const draco = new DRACOLoader();
-draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+draco.setDecoderPath('./draco/gltf/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
 
@@ -1164,7 +1158,14 @@ function mountCabin(gltf, isBaked = false) {
 
   scene.add(root);
   warmupFrames = 2; // render newly mounted GLB once while behind the opening overlay
-  document.getElementById('loader').classList.add('hide');
+  cabinReady = true;
+  loaderEl?.classList.add('hide');
+  if (pendingEnterAction) {
+    const fn = pendingEnterAction;
+    pendingEnterAction = null;
+    fn();
+  }
+  setTimeout(loadHdrUpgrade, 250);
 }
 
 function applySkyMood(idx, silent = false) {
@@ -1189,25 +1190,33 @@ function applySkyMood(idx, silent = false) {
   if (!silent) showToast(`窗外天色已切换为：${mood.label}`);
 }
 
-(async () => {
-  const bakedUrl = './models/cabin_baked.glb';
-  const baseUrl = './models/cabin_base.glb';
-  const hasBaked = await assetExists(bakedUrl);
-  gltfLoader.load(
-    hasBaked ? bakedUrl : baseUrl,
-    (gltf) => mountCabin(gltf, hasBaked),
-    undefined,
-    () => {
-      if (hasBaked) {
-        gltfLoader.load(baseUrl, (gltf) => mountCabin(gltf, false), undefined, () => {
-          document.getElementById('loader').classList.add('hide');
-        });
-      } else {
-        document.getElementById('loader').classList.add('hide');
-      }
-    }
-  );
-})();
+const onCabinProgress = (ev) => {
+  if (!loaderTextEl || !ev || !ev.lengthComputable || ev.total <= 0) return;
+  const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+  loaderTextEl.textContent = `正在加载 3D 圣诞小屋… ${pct}%`;
+};
+const finishCabinFallback = () => {
+  cabinReady = true;
+  loaderEl?.classList.add('hide');
+  if (pendingEnterAction) {
+    const fn = pendingEnterAction;
+    pendingEnterAction = null;
+    fn();
+  }
+};
+gltfLoader.load(
+  './models/cabin_baked.glb',
+  (gltf) => mountCabin(gltf, true),
+  onCabinProgress,
+  () => {
+    gltfLoader.load(
+      './models/cabin_base.glb',
+      (gltf) => mountCabin(gltf, false),
+      onCabinProgress,
+      finishCabinFallback
+    );
+  }
+);
 
 // Camera Presets & Tabletop Close-Up Sub-Views
 const PRESETS = {
@@ -1908,7 +1917,7 @@ function playDoorPushIn(startDistZ = -4.20, dur = 2.4) {
 }
 
 envelopeStage.addEventListener('click', openEnvelope);
-btnEnterRoom.addEventListener('click', () => {
+const runEnterCabin = () => {
   if (openPhase !== 'letter') return;
   openPhase = 'entering';
   btnEnterRoom.classList.add('is-pressing');
@@ -1935,8 +1944,17 @@ btnEnterRoom.addEventListener('click', () => {
       overlay.classList.remove('is-entering');
     }, 980);
   }, 170);
+};
+btnEnterRoom.addEventListener('click', () => {
+  if (openPhase !== 'letter') return;
+  if (!cabinReady) {
+    loaderEl?.classList.remove('hide');
+    pendingEnterAction = runEnterCabin;
+    return;
+  }
+  runEnterCabin();
 });
-document.getElementById('btn-skip-envelope').addEventListener('click', () => {
+const runSkipEnvelope = () => {
   if (openRaf) cancelAnimationFrame(openRaf);
   openRaf = 0;
   openPhase = 'room';
@@ -1946,6 +1964,14 @@ document.getElementById('btn-skip-envelope').addEventListener('click', () => {
   overlay.classList.add('hidden-stage');
   playDoorPushIn(-4.25, 1.4);
   beginWake(220);
+};
+document.getElementById('btn-skip-envelope').addEventListener('click', () => {
+  if (!cabinReady) {
+    loaderEl?.classList.remove('hide');
+    pendingEnterAction = runSkipEnvelope;
+    return;
+  }
+  runSkipEnvelope();
 });
 document.getElementById('btn-replay').addEventListener('click', () => {
   audio.fadeOutBgm(0.6);
