@@ -75,6 +75,7 @@ export class CabinAudioEngine {
     this.openingStep = 0;
     this.openingActive = false;
     this.onOpeningNote = null;
+    this.onStateChange = null;
     this.customAudio = null;
     this.customTrackName = '';
     this.bgmPlaylist = []; // [{ name, url, isBlob, size }]
@@ -90,15 +91,40 @@ export class CabinAudioEngine {
     this.windowBellVoice = null;
   }
 
+  ensureAudioSession() {
+    try {
+      if ('audioSession' in navigator && navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch {}
+  }
+
+  primeOutput() {
+    if (!this.ctx) return;
+    try {
+      const buf = this.ctx.createBuffer(1, 1, 22050);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch {}
+  }
+
   init() {
+    this.ensureAudioSession();
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== 'running') {
+        this.ctx.resume().catch(() => {});
+      }
       return true;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {
       this.ctx = new AC();
+      this.ctx.onstatechange = () => {
+        if (this.onStateChange) this.onStateChange(this.ctx ? this.ctx.state : 'closed');
+      };
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.72;
       this.masterGain.connect(this.ctx.destination);
@@ -184,6 +210,7 @@ export class CabinAudioEngine {
       this.scheduleCrackle();
       return true;
     } catch {
+      this.ctx = null;
       return false;
     }
   }
@@ -503,10 +530,30 @@ export class CabinAudioEngine {
   }
 
   unlockOpeningAudio() {
-    if (!this.openingActive) return;
+    this.ensureAudioSession();
     this.init();
-    if (this.openingGain && this.ctx) {
-      this.openingGain.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.1);
+    if (!this.ctx) return;
+    const wasLocked = this.ctx.state !== 'running';
+    this.primeOutput();
+    const restartBeatIfNeeded = () => {
+      if (this.openingActive && this.openingGain && this.ctx) {
+        this.openingGain.gain.setTargetAtTime(0.42, this.ctx.currentTime, 0.08);
+        if (wasLocked) {
+          if (this.openingTimer) clearTimeout(this.openingTimer);
+          this.openingTimer = setTimeout(() => this.stepOpeningJingle(), 24);
+        }
+      }
+      if (this.onStateChange) this.onStateChange(this.ctx ? this.ctx.state : 'closed');
+    };
+    if (wasLocked) {
+      try {
+        const res = this.ctx.resume();
+        if (res && typeof res.then === 'function') {
+          res.then(restartBeatIfNeeded).catch(() => {});
+        }
+      } catch {}
+    } else {
+      restartBeatIfNeeded();
     }
   }
 

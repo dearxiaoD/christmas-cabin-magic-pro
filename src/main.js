@@ -1671,24 +1671,36 @@ function onJingleBellsNote(freq, durMs, strong, stepIdx) {
   }
 }
 
-// Attempt instant autoplay on load; if blocked by browser autoplay policy, unlock silently on first gesture
+// Attempt instant autoplay on load; on mobile/strict autoplay browsers, unlock reliably on first gesture / WeChat bridge
+const openingAudioHint = document.getElementById('opening-audio-hint');
+const syncOpeningAudioHint = (state) => {
+  if (!openingAudioHint) return;
+  const locked = audio.openingActive && state !== 'running';
+  openingAudioHint.classList.toggle('hidden', !locked);
+};
+audio.onStateChange = syncOpeningAudioHint;
 audio.init();
+
+const unlockOpts = { capture: true, passive: true };
+const unlockEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'];
 const unlockOnce = () => {
   audio.unlockOpeningAudio();
   if (audio.ctx && audio.ctx.state === 'running') {
-    window.removeEventListener('pointerdown', unlockOnce);
-    window.removeEventListener('touchstart', unlockOnce);
-    window.removeEventListener('keydown', unlockOnce);
-    window.removeEventListener('click', unlockOnce);
+    syncOpeningAudioHint('running');
+    unlockEvents.forEach((ev) => window.removeEventListener(ev, unlockOnce, unlockOpts));
   }
 };
-window.addEventListener('pointerdown', unlockOnce);
-window.addEventListener('touchstart', unlockOnce);
-window.addEventListener('keydown', unlockOnce);
-window.addEventListener('click', unlockOnce);
+unlockEvents.forEach((ev) => window.addEventListener(ev, unlockOnce, unlockOpts));
+document.addEventListener('WeixinJSBridgeReady', () => audio.unlockOpeningAudio(), false);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && audio.openingActive) {
+    audio.unlockOpeningAudio();
+  }
+});
 
 // Start visual + audio Jingle Bells melody sequence automatically right away
 audio.startOpeningJingleBells(onJingleBellsNote);
+syncOpeningAudioHint(audio.ctx ? audio.ctx.state : 'suspended');
 
 // ================= Opening snowfall canvas (runs only while envelope overlay is visible) =================
 const openSnowCanvas = document.getElementById('opening-snow');
@@ -2608,6 +2620,7 @@ animate();
 
 // Mobile Portrait -> Landscape Orientation Lock Attempt
 document.getElementById('btn-lock-landscape')?.addEventListener('click', async () => {
+  audio.unlockOpeningAudio(); // prime Web Audio immediately inside this mobile user gesture
   const docEl = document.documentElement;
   try {
     if (!document.fullscreenElement && docEl.requestFullscreen) {

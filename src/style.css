@@ -181,6 +181,20 @@ button, label { touch-action: manipulation; }
   100% { opacity: 0; transform: scale(1.65); }
 }
 .open-top-btn { position: fixed; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); z-index: 8; padding: 7px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; color: #f6e1bc; background: var(--glass-bg); border: 1px solid var(--gold-border); backdrop-filter: blur(8px); }
+.opening-audio-hint {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7;
+  padding: 5px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  font-size: 11px; letter-spacing: 0.12em; color: #ffe8b4;
+  background: rgba(28, 16, 9, 0.72); border: 1px solid rgba(242, 200, 107, 0.42);
+  backdrop-filter: blur(8px); box-shadow: 0 0 18px rgba(255, 204, 112, 0.25);
+  animation: audioHintPulse 2.2s ease-in-out infinite alternate;
+}
+#opening-overlay:not([data-step="closed"]) .opening-audio-hint,
+#opening-overlay.is-entering .opening-audio-hint { opacity: 0; transition: opacity 0.25s ease; }
+@keyframes audioHintPulse {
+  from { opacity: 0.65; }
+  to   { opacity: 1; }
+}
 
 .opening-scene {
   position: relative; flex: none;
