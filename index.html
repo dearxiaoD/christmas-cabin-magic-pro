@@ -2,7 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090604" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
   <title>暖冬圣诞氛围小屋 × MAGIC CHRISTMAS (Pro 3D)</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -239,7 +245,7 @@
     <ul id="egg-list" class="egg-list">
       <li data-egg="tree"><span>🎄</span><div><strong>点亮圣诞树 &amp; 3 种灯效</strong><small>切换暖金星芒 / 缤纷霓虹 / 冰雪月光，还能展开 32,000 粒子星云</small></div></li>
       <li data-egg="star"><span>⭐</span><div><strong>树顶星魔法雨</strong><small>点击树顶金星或「星光」按钮，召唤满屋璀璨星尘雨</small></div></li>
-      <li data-egg="fire"><span>🔥</span><div><strong>壁炉火焰无极调节</strong><small>鼠标放在壁炉区域并上下拖拽，无极控制火势与炉火光影</small></div></li>
+      <li data-egg="fire"><span>🔥</span><div><strong>壁炉火焰无极调节</strong><small>在壁炉区域按住并上下拖拽，无极控制火势与炉火光影</small></div></li>
       <li data-egg="gift"><span>🎁</span><div><strong>树下 6 只惊喜礼盒</strong><small>点击任意礼盒，盒盖翻开弹出专属精致藏品与金色礼花</small></div></li>
       <li data-egg="santabook"><span>📖</span><div><strong>物理铰链立体书</strong><small>点击茶几上的书，封面摊平后星夜背板与雪山小村沿纸折痕立起</small></div></li>
       <li data-egg="carousel"><span>🎠</span><div><strong>童话旋转木马</strong><small>点击茶几旋转木马，平滑加减速启停旋转</small></div></li>
@@ -432,6 +438,24 @@
           <button id="pc-close" class="pc-btn" type="button">✕ 关闭</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile Portrait Rotate-to-Landscape Gate -->
+  <div id="rotate-prompt" class="rotate-prompt" role="dialog" aria-modal="true" aria-label="请横屏体验">
+    <div class="rotate-card">
+      <div class="rotate-stars" aria-hidden="true">✦ ❄ ✦</div>
+      <div class="rotate-device" aria-hidden="true">
+        <svg viewBox="0 0 84 84" width="76" height="76" fill="none">
+          <rect x="26" y="14" width="32" height="56" rx="6" stroke="#f6d48a" stroke-width="2.6" fill="rgba(255,214,132,0.08)"/>
+          <line x1="38" y1="62" x2="46" y2="62" stroke="#f6d48a" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="42" cy="21" r="1.8" fill="#f6d48a"/>
+        </svg>
+        <span class="rotate-arrow">↻</span>
+      </div>
+      <h2 class="rotate-title serif">请将手机横屏进入</h2>
+      <p class="rotate-desc">横屏视角能完整呈现壁炉、圣诞树与极光雪橇，<br/>灯光层次与互动手感也会更细腻。</p>
+      <button id="btn-lock-landscape" class="rotate-btn" type="button">↻ 尝试自动横屏进入</button>
     </div>
   </div>
 

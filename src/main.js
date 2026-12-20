@@ -105,11 +105,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090604);
 scene.fog = new THREE.FogExp2(0x100906, 0.026);
 
-const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.05, 70);
+const BASE_FOV = 48;
+function getResponsiveFov(aspect) {
+  if (aspect >= 1.15) return BASE_FOV;
+  const targetTanH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV * 0.5)) * 1.15;
+  const vRad = Math.atan(targetTanH / Math.max(0.42, aspect));
+  return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vRad) * 2, BASE_FOV, 74);
+}
+function getPixelRatioCap() {
+  return Math.min(window.devicePixelRatio || 1, Math.min(window.innerWidth, window.innerHeight) < 540 ? 1.5 : 2);
+}
+
+const camera = new THREE.PerspectiveCamera(getResponsiveFov(window.innerWidth / window.innerHeight), window.innerWidth / window.innerHeight, 0.05, 70);
 camera.position.set(-0.08, 1.78, -3.72);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(getPixelRatioCap());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2092,6 +2103,7 @@ const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 const tip = document.getElementById('hover-tip');
 let down = null;
 let draggingFire = false;
+let firePointerId = null;
 let fireDragStartY = 0;
 let fireDragStartLevel = 0.72;
 // Strict per-section interactive allowlist so entering 圣诞树 / 壁炉小猫 / 茶几玩具
@@ -2130,16 +2142,19 @@ function hitTest(x, y) {
 
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (draggingFire) {
+    if (firePointerId !== null && e.pointerId !== firePointerId) return;
     const dy = fireDragStartY - e.clientY;
     setFlameLevel(fireDragStartLevel + dy / 180);
     const pct = Math.round(flameLevel * 100);
     renderer.domElement.style.cursor = 'ns-resize';
     tip.textContent = `🔥 火势 ${pct}%（继续上下拖拽）`;
+    tip.classList.add('is-dragging');
     tip.style.left = e.clientX + 'px';
     tip.style.top = e.clientY + 'px';
     tip.style.opacity = '1';
     return;
   }
+  if (e.pointerType === 'touch') return; // skip passive hover raycast & sticky tooltips on touch screens
   const h = hitTest(e.clientX, e.clientY);
   tip.style.opacity = h ? '1' : '0';
   renderer.domElement.style.cursor = h ? (h.kind === 'fire' ? 'ns-resize' : 'pointer') : 'grab';
@@ -2156,21 +2171,29 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   const h = hitTest(e.clientX, e.clientY);
   if (h && h.kind === 'fire') {
     draggingFire = true;
+    firePointerId = e.pointerId;
     fireDragStartY = e.clientY;
     fireDragStartLevel = flameLevel;
     controls.enabled = false;
+    tip.classList.add('is-dragging');
+    try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
   }
 });
-window.addEventListener('pointerup', () => {
-  if (draggingFire) {
-    draggingFire = false;
-    controls.enabled = true;
-    tip.style.opacity = '0';
-  }
-});
+const endFireDrag = (e) => {
+  if (!draggingFire) return;
+  if (e && firePointerId !== null && e.pointerId !== firePointerId) return;
+  draggingFire = false;
+  firePointerId = null;
+  controls.enabled = true;
+  tip.classList.remove('is-dragging');
+  tip.style.opacity = '0';
+};
+window.addEventListener('pointerup', endFireDrag);
+window.addEventListener('pointercancel', endFireDrag);
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (draggingFire) return;
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7) return;
+  const maxTapSlop = e.pointerType === 'touch' ? 14 : 7;
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > maxTapSlop) return;
   const h = hitTest(e.clientX, e.clientY);
   if (!h) return;
 
@@ -2583,10 +2606,32 @@ function animate() {
 }
 animate();
 
+// Mobile Portrait -> Landscape Orientation Lock Attempt
+document.getElementById('btn-lock-landscape')?.addEventListener('click', async () => {
+  const docEl = document.documentElement;
+  try {
+    if (!document.fullscreenElement && docEl.requestFullscreen) {
+      await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => docEl.requestFullscreen());
+    } else if (!document.fullscreenElement && docEl.webkitRequestFullscreen) {
+      docEl.webkitRequestFullscreen();
+    }
+    if (screen.orientation?.lock) {
+      await screen.orientation.lock('landscape');
+      return;
+    }
+  } catch {}
+  showToast('请关闭手机竖屏锁定后，将手机横放进入体验');
+});
+
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / Math.max(1, h);
+  camera.aspect = aspect;
+  camera.fov = getResponsiveFov(aspect);
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
-  bloomPass.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(getPixelRatioCap());
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloomPass.setSize(w, h);
 });
