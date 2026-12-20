@@ -105,9 +105,24 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090604);
 scene.fog = new THREE.FogExp2(0x100906, 0.026);
 
-const IS_MOBILE = window.matchMedia('(pointer: coarse) and (hover: none)').matches || Math.min(window.innerWidth, window.innerHeight) < 540;
+const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod|Mobile|MicroMessenger|HarmonyOS|MQQBrowser|UCBrowser/i.test(navigator.userAgent)
+  || window.matchMedia('(pointer: coarse)').matches
+  || navigator.maxTouchPoints > 0;
+const IS_MOBILE = IS_MOBILE_DEVICE && Math.min(window.innerWidth, window.innerHeight) <= 700;
 const BLOOM_SCALE = IS_MOBILE ? 0.5 : 1;
-const rotateMql = window.matchMedia('(orientation: portrait) and (hover: none) and (pointer: coarse)');
+const rotateMql = window.matchMedia('(orientation: portrait) and (max-width: 900px) and (pointer: coarse)');
+let isPortraitBlocked = false;
+function updateOrientationClasses() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const rootEl = document.documentElement;
+  const portrait = IS_MOBILE_DEVICE && h > w && w <= 900;
+  const landscape = IS_MOBILE_DEVICE && w > h && Math.min(w, h) <= 700;
+  rootEl.classList.toggle('is-portrait-mobile', portrait);
+  rootEl.classList.toggle('is-landscape-mobile', landscape);
+  isPortraitBlocked = portrait || (IS_MOBILE_DEVICE && rotateMql.matches && h > w);
+}
+updateOrientationClasses();
 let warmupFrames = 2;
 let lastClockSec = -1;
 
@@ -1739,6 +1754,9 @@ if (openSnowCanvas) {
   };
   resizeSnow();
   window.addEventListener('resize', resizeSnow);
+  window.addEventListener('orientationchange', () => setTimeout(resizeSnow, 160));
+  window.addEventListener('fullscreenchange', () => setTimeout(resizeSnow, 160));
+  window.visualViewport?.addEventListener('resize', resizeSnow);
   const drawOpenSnow = (now) => {
     requestAnimationFrame(drawOpenSnow);
     if (overlay.classList.contains('hidden-stage')) return;
@@ -2365,7 +2383,7 @@ function animate() {
 
   // Pause 3D render/simulation while completely occluded by opening envelope or rotate-to-landscape gate
   const openingCovering = overlay && !overlay.classList.contains('hidden-stage') && openPhase !== 'entering';
-  if (openingCovering || rotateMql.matches) {
+  if (openingCovering || isPortraitBlocked) {
     if (warmupFrames > 0) {
       warmupFrames--;
       composer.render();
@@ -2665,25 +2683,37 @@ function animate() {
 }
 animate();
 
-// Mobile Portrait -> Landscape Orientation Lock Attempt
+// Mobile Portrait -> Landscape Orientation Lock Attempt (Android Chrome/Edge + WebView fallback)
 document.getElementById('btn-lock-landscape')?.addEventListener('click', async () => {
   audio.unlockOpeningAudio(); // prime Web Audio immediately inside this mobile user gesture
   const docEl = document.documentElement;
+  let locked = false;
   try {
-    if (!document.fullscreenElement && docEl.requestFullscreen) {
-      await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => docEl.requestFullscreen());
-    } else if (!document.fullscreenElement && docEl.webkitRequestFullscreen) {
-      docEl.webkitRequestFullscreen();
+    if (!document.fullscreenElement) {
+      if (docEl.requestFullscreen) {
+        await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => docEl.requestFullscreen());
+      } else if (docEl.webkitRequestFullscreen) {
+        docEl.webkitRequestFullscreen();
+      }
     }
     if (screen.orientation?.lock) {
       await screen.orientation.lock('landscape');
-      return;
+      locked = true;
+    } else if (screen.lockOrientation) {
+      locked = !!screen.lockOrientation('landscape');
+    } else if (screen.webkitLockOrientation) {
+      locked = !!screen.webkitLockOrientation('landscape');
     }
   } catch {}
-  showToast('请关闭手机竖屏锁定后，将手机横放进入体验');
+  syncViewport();
+  setTimeout(syncViewport, 250);
+  if (!locked) {
+    showToast('请关闭手机「方向锁定 / 竖屏锁定」后，将手机横放即可进入');
+  }
 });
 
 function syncViewport() {
+  updateOrientationClasses();
   const w = window.innerWidth;
   const h = window.innerHeight;
   const aspect = w / Math.max(1, h);
@@ -2700,8 +2730,12 @@ function syncViewport() {
   renderer.getDrawingBufferSize(dbSize);
   magicTree.setViewportHalfH(dbSize.y * 0.5);
 }
-window.addEventListener('resize', syncViewport);
-window.addEventListener('orientationchange', () => {
+const scheduleSyncViewport = () => {
   syncViewport();
   setTimeout(syncViewport, 160);
-});
+};
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', scheduleSyncViewport);
+window.addEventListener('fullscreenchange', scheduleSyncViewport);
+window.addEventListener('webkitfullscreenchange', scheduleSyncViewport);
+window.visualViewport?.addEventListener('resize', syncViewport);

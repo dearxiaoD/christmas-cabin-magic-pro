@@ -19,7 +19,7 @@ button, label { touch-action: manipulation; }
 /* ================= Opening: wooden envelope → tissue-pull letter ================= */
 
 #opening-overlay {
-  position: fixed; inset: 0; height: 100dvh; z-index: 90; display: flex; align-items: center; justify-content: center;
+  position: fixed; inset: 0; height: 100%; height: 100vh; height: 100dvh; z-index: 90; display: flex; align-items: center; justify-content: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   overflow: hidden;
   --music-pulse: 0;
@@ -814,13 +814,13 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   #table-shelf button { flex-shrink: 0; white-space: nowrap; }
   .egg-drawer {
     top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto;
-    transform: translateX(-50%); width: min(390px, calc(100vw - 20px)); max-height: 68dvh; z-index: 60;
+    transform: translateX(-50%); width: min(390px, calc(100vw - 20px)); max-height: 68vh; max-height: 68dvh; z-index: 60;
   }
   .egg-drawer.hidden { transform: translate(-50%, 16px); }
   .ks-panel,
   .ks-panel[data-mode="read"] {
     top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto;
-    transform: translateX(-50%); width: min(400px, calc(100vw - 16px)); max-height: 74dvh; z-index: 60;
+    transform: translateX(-50%); width: min(400px, calc(100vw - 16px)); max-height: 74vh; max-height: 74dvh; z-index: 60;
   }
   .ks-panel input:not([type=file]):not([type=checkbox]),
   .ks-panel textarea,
@@ -829,70 +829,73 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   .env-to-input { font-size: 16px; }
 }
 
-/* Mobile landscape phone adaptation (e.g., 667x375 ~ 932x430, notched safe areas) */
-@media (max-height: 540px) {
-  .opening-garland { width: min(26vw, 220px); }
+/* Mobile landscape phone adaptation (iOS + Android Chrome/WeChat/WebView, incl. short URL-bar heights & cutouts) */
+@media (max-height: 620px), (orientation: landscape) and (max-width: 1024px) and (pointer: coarse) {
+  .opening-garland { width: min(24vw, 200px); }
   .open-top-btn {
-    top: max(10px, env(safe-area-inset-top));
+    top: max(8px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
-    padding: 6px 12px; font-size: 11px;
+    padding: 5px 12px; font-size: 11px;
   }
   .opening-footer-decor {
-    bottom: max(6px, env(safe-area-inset-bottom));
-    font-size: 9.5px; letter-spacing: 0.18em;
+    bottom: max(5px, env(safe-area-inset-bottom));
+    font-size: 9px; letter-spacing: 0.16em;
   }
   .opening-scene {
-    width: min(82vw, 480px);
+    width: min(86vw, 480px);
+    height: min(92vh, 380px);
     height: min(92dvh, 380px);
   }
   .envelope-card {
-    width: min(74%, 390px);
+    width: min(74%, 390px, calc((100vh - 86px) * 1.536));
+    width: min(74%, 390px, calc((100dvh - 86px) * 1.536));
   }
-  .env-tag { margin-top: 16px; font-size: 9.5px; letter-spacing: 0.2em; }
-  .env-to { font-size: 22px; }
+  .env-tag { margin-top: 14px; font-size: 9px; letter-spacing: 0.18em; }
+  .env-to { font-size: clamp(18px, 4.8vh, 22px); }
   .env-to-edit-btn, .env-to-save-btn, .env-to-cancel-btn { width: 26px; height: 26px; }
-  .env-crest-text { font-size: 16px; }
-  .env-crest-line { width: 26px; }
-  .env-postmark { right: 54px; bottom: 13px; transform: rotate(-8deg) scale(0.82); transform-origin: right bottom; }
-  .envelope-stamp { right: 13px; bottom: 13px; width: 38px; height: 46px; font-size: 14px; }
-  .env-mini-tag { left: 14px; bottom: 16px; font-size: 9px; padding: 3px 8px; }
-  .env-holly-sprig { width: 118px; }
-  .wax-seal-btn { width: 68px; height: 68px; }
-  .wax-seal-tree { width: 31px; height: 31px; }
-  .env-hint { bottom: -26px; font-size: 11px; letter-spacing: 0.13em; }
+  .env-crest-text { font-size: clamp(13px, 3.6vh, 16px); }
+  .env-crest-line { width: 24px; }
+  .env-postmark { right: 50px; bottom: 11px; transform: rotate(-8deg) scale(0.76); transform-origin: right bottom; }
+  .envelope-stamp { right: 11px; bottom: 11px; width: 34px; height: 42px; font-size: 13px; }
+  .env-mini-tag { left: 12px; bottom: 14px; font-size: 8.5px; padding: 3px 7px; }
+  .env-holly-sprig { width: clamp(92px, 28vh, 118px); }
+  .wax-seal-btn { width: clamp(54px, 17vh, 68px); height: clamp(54px, 17vh, 68px); }
+  .wax-seal-tree { width: 46%; height: 46%; }
+  .env-hint { bottom: -24px; font-size: 10.5px; letter-spacing: 0.12em; }
 
   .letter-card {
     width: min(92vw, 520px);
-    padding: 14px 20px 14px;
-    max-height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 12px 18px 12px;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
-  .letter-tag { font-size: 9px; letter-spacing: 0.18em; }
-  .letter-title { font-size: 18px; margin-top: 3px; }
-  .letter-rule { margin: 8px 0; }
-  .letter-salutation { font-size: 13px; }
-  .letter-body { font-size: 12.5px; line-height: 1.55; margin-top: 4px; }
-  .letter-editor { min-height: 76px; line-height: 1.5; font-size: 16px; }
-  .letter-sign { margin-top: 8px; font-size: 11.5px; }
-  .letter-actions { margin-top: 10px; }
-  .btn-enter-room { padding: 8px 20px; font-size: 12.5px; }
+  .letter-tag { font-size: 9px; letter-spacing: 0.16em; }
+  .letter-title { font-size: 17px; margin-top: 2px; }
+  .letter-rule { margin: 7px 0; }
+  .letter-salutation { font-size: 12.5px; }
+  .letter-body { font-size: 12.5px; line-height: 1.5; margin-top: 4px; }
+  .letter-editor { min-height: 68px; line-height: 1.45; font-size: 16px; }
+  .letter-sign { margin-top: 6px; font-size: 11px; }
+  .letter-actions { margin-top: 9px; }
+  .btn-enter-room { padding: 7px 18px; font-size: 12px; }
 
   .wallpaper-clock {
     top: max(8px, env(safe-area-inset-top));
     left: max(12px, env(safe-area-inset-left));
   }
-  .clock-date { font-size: 9.5px; margin-bottom: 0; }
-  .clock-time { font-size: 22px; }
+  .clock-date { font-size: 9px; margin-bottom: 0; }
+  .clock-time { font-size: 21px; }
   .top-right-tools {
     top: max(8px, env(safe-area-inset-top));
     right: max(10px, env(safe-area-inset-right));
-    flex-direction: row; align-items: center; gap: 6px;
+    flex-direction: row; align-items: center; gap: 5px;
   }
-  #wall-palette { padding: 2px 5px 2px 8px; }
-  #wall-palette label { width: 24px; height: 24px; }
+  #wall-palette { padding: 2px 4px 2px 7px; }
+  #wall-palette label { width: 23px; height: 23px; }
   .paint-caption { font-size: 10px; }
-  .tool-pills { gap: 3px; padding: 3px 5px; }
-  .tool-btn { padding: 4px 7px; font-size: 11px; min-height: 28px; }
+  .tool-pills { gap: 2px; padding: 3px 4px; }
+  .tool-btn { padding: 4px 6.5px; font-size: 11px; min-height: 28px; }
   .hud-sep { display: none; }
   #hud-bar {
     bottom: max(7px, env(safe-area-inset-bottom));
@@ -904,7 +907,7 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   .hud-btn { flex-shrink: 0; padding: 5px 9px; font-size: 11px; min-height: 30px; }
   #bgm-btn-text { max-width: 96px; }
   #table-shelf {
-    top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    top: max(52px, calc(env(safe-area-inset-top) + 44px));
     left: max(12px, env(safe-area-inset-left));
     max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
     flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
@@ -934,16 +937,20 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   .letter-editor,
   .letter-sign-input,
   .env-to-input { font-size: 16px; }
-  .ks-page { width: auto; max-width: 100%; max-height: calc(100dvh - 150px); margin: 4px auto 0; }
-  #wake-caption { bottom: max(60px, calc(env(safe-area-inset-bottom) + 52px)); font-size: 11px; }
+  .ks-page { width: auto; max-width: 100%; max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); margin: 4px auto 0; }
+  #wake-caption { bottom: max(56px, calc(env(safe-area-inset-bottom) + 48px)); font-size: 11px; }
   .restore-pill { right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
   #memory-modal { padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   .postcard-frame { max-width: min(680px, 92vw); padding: 10px; }
   .postcard-inner { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px 14px; align-items: center; padding: 10px; }
-  .pc-img-wrap { grid-row: 1 / 3; max-height: calc(100dvh - 54px); }
+  .pc-img-wrap { grid-row: 1 / 3; max-height: calc(100vh - 54px); max-height: calc(100dvh - 54px); }
   .pc-meta { margin-top: 0; flex-direction: column; gap: 4px; align-self: end; }
   .pc-controls { margin-top: 0; padding-top: 8px; flex-wrap: wrap; gap: 6px; align-self: start; }
   .pc-btn { min-height: 32px; padding: 4px 10px; font-size: 11.5px; }
+}
+@media (max-width: 680px) and (max-height: 620px) {
+  .paint-caption { display: none; }
+  .opening-garland { width: min(20vw, 150px); }
 }
 
 /* Mobile Portrait Rotate-to-Landscape Prompt (shown strictly on touch devices held in portrait) */
@@ -979,9 +986,11 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   box-shadow: 0 8px 24px rgba(125, 20, 26, 0.48);
 }
 .rotate-btn:active { transform: scale(0.95); }
-@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+@media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
   .rotate-prompt { display: flex; }
 }
+html.is-portrait-mobile .rotate-prompt { display: flex; }
+html.is-landscape-mobile .rotate-prompt { display: none !important; }
 
 @media (hover: none) {
   #hover-tip:not(.is-dragging) { opacity: 0 !important; }
@@ -1005,7 +1014,7 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
 .pc-counter { font-size: 12px; margin: 0 8px; }
 
 /* Mobile GPU performance optimizations (eliminates live-WebGL blur readbacks & SVG filter repaints; desktop untouched) */
-@media (max-height: 540px), (pointer: coarse) and (hover: none) {
+@media (max-height: 620px), (orientation: landscape) and (max-width: 1024px) and (pointer: coarse), (pointer: coarse) and (hover: none) {
   #opening-overlay { backdrop-filter: none; }
   .opening-bokeh i {
     filter: none;
