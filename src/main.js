@@ -105,6 +105,12 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090604);
 scene.fog = new THREE.FogExp2(0x100906, 0.026);
 
+const IS_MOBILE = window.matchMedia('(pointer: coarse) and (hover: none)').matches || Math.min(window.innerWidth, window.innerHeight) < 540;
+const BLOOM_SCALE = IS_MOBILE ? 0.5 : 1;
+const rotateMql = window.matchMedia('(orientation: portrait) and (hover: none) and (pointer: coarse)');
+let warmupFrames = 2;
+let lastClockSec = -1;
+
 const BASE_FOV = 48;
 function getResponsiveFov(aspect) {
   if (aspect >= 1.15) return BASE_FOV;
@@ -113,13 +119,14 @@ function getResponsiveFov(aspect) {
   return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vRad) * 2, BASE_FOV, 74);
 }
 function getPixelRatioCap() {
-  return Math.min(window.devicePixelRatio || 1, Math.min(window.innerWidth, window.innerHeight) < 540 ? 1.5 : 2);
+  const shortSide = Math.min(window.innerWidth, window.innerHeight);
+  return Math.min(window.devicePixelRatio || 1, (IS_MOBILE || shortSide < 540) ? 1.25 : 2);
 }
 
 const camera = new THREE.PerspectiveCamera(getResponsiveFov(window.innerWidth / window.innerHeight), window.innerWidth / window.innerHeight, 0.05, 70);
 camera.position.set(-0.08, 1.78, -3.72);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
 renderer.setPixelRatio(getPixelRatioCap());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -176,7 +183,7 @@ function setFallbackEnv() {
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  new THREE.Vector2(Math.max(1, Math.floor(window.innerWidth * BLOOM_SCALE)), Math.max(1, Math.floor(window.innerHeight * BLOOM_SCALE))),
   0.22, // refined subtle glow — no washed-out hearth rug
   0.45,
   0.92  // only true bright highlights (flames, fairy lights, tree stars) bloom
@@ -200,7 +207,8 @@ scene.add(hemiLight);
 const fireLight = new THREE.PointLight(0xff7d2b, 11.5, 9.0, 2);
 fireLight.position.set(-0.55, 0.68, 2.02);
 fireLight.castShadow = true;
-fireLight.shadow.mapSize.set(2048, 2048);
+const fireShadowRes = IS_MOBILE ? 512 : 2048;
+fireLight.shadow.mapSize.set(fireShadowRes, fireShadowRes);
 fireLight.shadow.bias = -0.0006;
 fireLight.shadow.radius = 3;
 scene.add(fireLight);
@@ -220,7 +228,7 @@ scene.add(tableSpot, tableSpot.target);
 
 // Subtle floating warm dust motes & hearth embers
 function createAmbientDust() {
-  const count = 220;
+  const count = IS_MOBILE ? 100 : 220;
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(count * 3);
   const vel = new Float32Array(count);
@@ -249,7 +257,8 @@ const dust = createAmbientDust();
 
 // MAGIC CHRISTMAS Particle Tree on LEFT (+X), lifted +0.22m so gift boxes open freely underneath with zero clipping!
 const TREE_POS = new THREE.Vector3(1.78, 0.22, 1.78);
-const magicTree = createMagicTree(scene, TREE_POS, MEMORIES);
+const magicTree = createMagicTree(scene, TREE_POS, MEMORIES, { isMobile: IS_MOBILE });
+magicTree.setViewportHalfH(window.innerHeight * renderer.getPixelRatio() * 0.5);
 scene.add(sleigh3D.root);
 
 // Shader material handles & fireplace sparks (declared before applyWake runs)
@@ -900,7 +909,7 @@ function createProceduralFireplaceFire(parent) {
   });
 
   // Rising glowing sparks inside the firebox
-  const sCount = 36;
+  const sCount = IS_MOBILE ? 24 : 36;
   const sGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array(sCount * 3);
   const sVel = new Float32Array(sCount);
@@ -1154,6 +1163,7 @@ function mountCabin(gltf, isBaked = false) {
   applyWake(wakeLevelValue);
 
   scene.add(root);
+  warmupFrames = 2; // render newly mounted GLB once while behind the opening overlay
   document.getElementById('loader').classList.add('hide');
 }
 
@@ -1707,7 +1717,7 @@ const openSnowCanvas = document.getElementById('opening-snow');
 if (openSnowCanvas) {
   const ctx = openSnowCanvas.getContext('2d');
   let sw = 0, sh = 0;
-  const flakes = Array.from({ length: 82 }, () => ({
+  const flakes = Array.from({ length: IS_MOBILE ? 42 : 82 }, () => ({
     x: Math.random(),
     y: Math.random(),
     r: 1.0 + Math.random() * 2.8,
@@ -2328,6 +2338,16 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
+  // Pause 3D render/simulation while completely occluded by opening envelope or rotate-to-landscape gate
+  const openingCovering = overlay && !overlay.classList.contains('hidden-stage') && openPhase !== 'entering';
+  if (openingCovering || rotateMql.matches) {
+    if (warmupFrames > 0) {
+      warmupFrames--;
+      composer.render();
+    }
+    return;
+  }
+
   updateWake();
 
   if (camAnim) {
@@ -2453,8 +2473,10 @@ function animate() {
   }
   dust.geo.attributes.position.needsUpdate = true;
 
-  // Real-time mantel clock
-  if (nodes.clockHandH && nodes.clockHandM) {
+  // Real-time mantel clock (update once per second instead of allocating Date every frame)
+  const curSec = Math.floor(t);
+  if (nodes.clockHandH && nodes.clockHandM && curSec !== lastClockSec) {
+    lastClockSec = curSec;
     const now = new Date();
     const m = now.getMinutes() + now.getSeconds() / 60;
     const h = (now.getHours() % 12) + m / 60;
@@ -2643,8 +2665,10 @@ window.addEventListener('resize', () => {
   camera.aspect = aspect;
   camera.fov = getResponsiveFov(aspect);
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(getPixelRatioCap());
+  const dpr = getPixelRatioCap();
+  renderer.setPixelRatio(dpr);
   renderer.setSize(w, h);
   composer.setSize(w, h);
-  bloomPass.setSize(w, h);
+  bloomPass.setSize(Math.max(1, Math.floor(w * BLOOM_SCALE)), Math.max(1, Math.floor(h * BLOOM_SCALE)));
+  magicTree.setViewportHalfH(h * dpr * 0.5);
 });

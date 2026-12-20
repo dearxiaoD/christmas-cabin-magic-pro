@@ -63,7 +63,8 @@ function makeStarTopperMesh() {
   return { group, star, halo };
 }
 
-export function createMagicTree(scene, treePos, memories) {
+export function createMagicTree(scene, treePos, memories, opts = {}) {
+  const isMobile = !!opts.isMobile;
   const root = new THREE.Group();
   root.position.copy(treePos);
   scene.add(root);
@@ -85,9 +86,8 @@ export function createMagicTree(scene, treePos, memories) {
   root.add(hitStar);
 
   const starTex = makeStarTex();
-  const COUNT = 32000;
+  const COUNT = isMobile ? 12000 : 32000;
   const pGeo = new THREE.BufferGeometry();
-  const pPos = new Float32Array(COUNT * 3);
   const pCompact = new Float32Array(COUNT * 3);
   const pGalaxy = new Float32Array(COUNT * 3);
   const pCol = new Float32Array(COUNT * 3);
@@ -121,7 +121,6 @@ export function createMagicTree(scene, treePos, memories) {
     pGalaxy[i3 + 1] = Math.max(0.35, Math.min(3.85, 1.88 + (Math.random() - 0.5) * 1.85));
     pGalaxy[i3 + 2] = Math.sin(gAng) * gRad;
 
-    pPos[i3] = pCompact[i3]; pPos[i3 + 1] = pCompact[i3 + 1]; pPos[i3 + 2] = pCompact[i3 + 2];
     pCol[i3] = tmp.r; pCol[i3 + 1] = tmp.g; pCol[i3 + 2] = tmp.b;
     pPhase[i] = Math.random() * Math.PI * 2;
   }
@@ -135,12 +134,54 @@ export function createMagicTree(scene, treePos, memories) {
   let litTarget = 1;
   let litLevel = 1;
 
-  const pMat = new THREE.PointsMaterial({
-    size: 0.048, map: starTex, vertexColors: true, transparent: true,
-    opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false
+  // GPU-driven morph & twinkle shader (zero per-frame CPU loop or buffer upload!)
+  const pMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: starTex },
+      uOpacity: { value: 0.94 },
+      uExp: { value: 0 },
+      uTime: { value: 0 },
+      uSize: { value: isMobile ? 0.068 : 0.048 },
+      uViewportHalfH: { value: Math.max(180, window.innerHeight * 0.5) }
+    },
+    vertexShader: /* glsl */`
+      attribute vec3 aGalaxy;
+      attribute vec3 aColor;
+      attribute float aPhase;
+      uniform float uExp;
+      uniform float uTime;
+      uniform float uSize;
+      uniform float uViewportHalfH;
+      varying vec3 vColor;
+      void main() {
+        vec3 pos = mix(position, aGalaxy, uExp);
+        pos.x += sin(uTime * 2.2 + aPhase) * (0.006 + uExp * 0.03);
+        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPos;
+        float dist = max(0.25, -mvPos.z);
+        gl_PointSize = clamp(uSize * (uViewportHalfH * projectionMatrix[1][1] / dist), 1.4, 40.0);
+        vColor = aColor;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform sampler2D uMap;
+      uniform float uOpacity;
+      varying vec3 vColor;
+      void main() {
+        vec4 tex = texture2D(uMap, gl_PointCoord);
+        float a = tex.a * uOpacity;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(vColor * tex.rgb, a);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
   });
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pCompact, 3));
+  pGeo.setAttribute('aGalaxy', new THREE.BufferAttribute(pGalaxy, 3));
+  pGeo.setAttribute('aColor', new THREE.BufferAttribute(pCol, 3));
+  pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhase, 1));
   root.add(new THREE.Points(pGeo, pMat));
 
   // Radiant 3D Golden Star Topper
@@ -149,7 +190,7 @@ export function createMagicTree(scene, treePos, memories) {
   root.add(topper.group);
 
   // Gleaming Metallic Ornament Baubles (orbit outward in Galaxy Mode!)
-  const baubleGeo = new THREE.SphereGeometry(0.056, 18, 14);
+  const baubleGeo = new THREE.SphereGeometry(0.056, isMobile ? 12 : 18, isMobile ? 9 : 14);
   const baubleMats = [
     new THREE.MeshStandardMaterial({ color: 0xc81e2c, roughness: 0.14, metalness: 0.88, emissive: 0x3b060a, emissiveIntensity: 0.35 }),
     new THREE.MeshStandardMaterial({ color: 0xf2c663, roughness: 0.12, metalness: 0.94, emissive: 0x5c3e08, emissiveIntensity: 0.3 }),
@@ -174,7 +215,7 @@ export function createMagicTree(scene, treePos, memories) {
   }
 
   // Twinkling Warm Fairy-Light Bulbs along a spiral
-  const bulbGeo = new THREE.SphereGeometry(0.024, 10, 8);
+  const bulbGeo = new THREE.SphereGeometry(0.024, isMobile ? 7 : 10, isMobile ? 5 : 8);
   const bulbColors = [0xffe08a, 0xffaa60, 0xfff7dc];
   const bulbs = [];
   const BULB_COUNT = 72;
@@ -195,7 +236,7 @@ export function createMagicTree(scene, treePos, memories) {
 
   // Dual Satin Ribbons
   function makeRibbon(hex, offset, y0, y1, turns, w) {
-    const segs = 220;
+    const segs = isMobile ? 120 : 220;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((segs + 1) * 6), 3));
     const idx = [];
@@ -275,7 +316,7 @@ export function createMagicTree(scene, treePos, memories) {
 
     const gCol = new THREE.Color(m.gold);
     const fCol = new THREE.Color(m.frost);
-    const cArr = pGeo.attributes.color.array;
+    const cArr = pGeo.attributes.aColor.array;
     for (let i = 0; i < COUNT; i++) {
       if (pAccent[i] === 1) {
         cArr[i * 3] = gCol.r; cArr[i * 3 + 1] = gCol.g; cArr[i * 3 + 2] = gCol.b;
@@ -283,9 +324,11 @@ export function createMagicTree(scene, treePos, memories) {
         cArr[i * 3] = fCol.r; cArr[i * 3 + 1] = fCol.g; cArr[i * 3 + 2] = fCol.b;
       }
     }
-    pGeo.attributes.color.needsUpdate = true;
+    pGeo.attributes.aColor.needsUpdate = true;
     return m;
   }
+
+  let lastRibbonExp = -1;
 
   return {
     root, hitCone, hitStar, cards,
@@ -296,20 +339,14 @@ export function createMagicTree(scene, treePos, memories) {
     setLit(on) { litTarget = on ? 1 : 0; },
     setMode(idx) { return applyTreeMode(idx); },
     cycleMode() { return applyTreeMode(modeIdx + 1); },
+    setViewportHalfH(halfH) { pMat.uniforms.uViewportHalfH.value = Math.max(120, halfH); },
     update(dt, t, exp, wake = 1) {
       litLevel += (litTarget - litLevel) * Math.min(1, dt * 4.2);
       const lum = wake * (0.08 + 0.92 * litLevel);
-      pMat.opacity = 0.94 * (0.28 + 0.72 * litLevel) * wake;
+      pMat.uniforms.uOpacity.value = 0.94 * (0.28 + 0.72 * litLevel) * wake;
+      pMat.uniforms.uExp.value = exp;
+      pMat.uniforms.uTime.value = t;
       root.rotation.y += dt * (0.22 + exp * 0.10);
-      const arr = pGeo.attributes.position.array;
-      for (let i = 0; i < COUNT; i++) {
-        const i3 = i * 3;
-        const wob = Math.sin(t * 2.2 + pPhase[i]) * (0.006 + exp * 0.03);
-        arr[i3]     = pCompact[i3]     + (pGalaxy[i3]     - pCompact[i3])     * exp + wob;
-        arr[i3 + 1] = pCompact[i3 + 1] + (pGalaxy[i3 + 1] - pCompact[i3 + 1]) * exp;
-        arr[i3 + 2] = pCompact[i3 + 2] + (pGalaxy[i3 + 2] - pCompact[i3 + 2]) * exp;
-      }
-      pGeo.attributes.position.needsUpdate = true;
 
       // Animate golden star topper
       const starY = 3.74 + exp * 0.16 + Math.sin(t * 2.0) * 0.035;
@@ -347,8 +384,11 @@ export function createMagicTree(scene, treePos, memories) {
         b.scale.setScalar(tw * wakeScale * litOn);
       }
 
-      updateRibbon(goldRibbon, exp, t);
-      updateRibbon(redRibbon, exp, t);
+      if (exp > 0.001 || Math.abs(exp - lastRibbonExp) > 0.0005) {
+        updateRibbon(goldRibbon, exp, t);
+        updateRibbon(redRibbon, exp, t);
+        lastRibbonExp = exp;
+      }
       cards.forEach((c, i) => {
         const u = c.userData;
         const a = u.baseAngle + t * (0.04 + exp * 0.08);
