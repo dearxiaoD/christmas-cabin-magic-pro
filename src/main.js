@@ -112,15 +112,46 @@ const IS_MOBILE = IS_MOBILE_DEVICE && Math.min(window.innerWidth, window.innerHe
 const BLOOM_SCALE = IS_MOBILE ? 0.5 : 1;
 const rotateMql = window.matchMedia('(orientation: portrait) and (max-width: 900px) and (pointer: coarse)');
 let isPortraitBlocked = false;
+let rotateDismissed = false;
+let rotatePollTimer = 0;
+
+function detectIsLandscape() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const ang = typeof screen.orientation?.angle === 'number'
+    ? screen.orientation.angle
+    : (typeof window.orientation === 'number' ? window.orientation : 0);
+  const oType = screen.orientation?.type || '';
+  const byScreenType = oType.startsWith('landscape');
+  const byAngle = Math.abs(ang) === 90 || Math.abs(ang) === 270;
+  const byRatio = w > h;
+  const byVisualVp = window.visualViewport ? window.visualViewport.width > window.visualViewport.height : false;
+  return byRatio || byVisualVp || byScreenType || byAngle;
+}
+
 function updateOrientationClasses() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const rootEl = document.documentElement;
-  const portrait = IS_MOBILE_DEVICE && h > w && w <= 900;
-  const landscape = IS_MOBILE_DEVICE && w > h && Math.min(w, h) <= 700;
+  const isLand = detectIsLandscape();
+  const portrait = IS_MOBILE_DEVICE && !isLand && !rotateDismissed && w <= 900;
+  const landscape = IS_MOBILE_DEVICE && isLand;
   rootEl.classList.toggle('is-portrait-mobile', portrait);
   rootEl.classList.toggle('is-landscape-mobile', landscape);
-  isPortraitBlocked = portrait || (IS_MOBILE_DEVICE && rotateMql.matches && h > w);
+  rootEl.classList.toggle('rotate-dismissed', rotateDismissed);
+  isPortraitBlocked = portrait;
+  // Light fallback watcher strictly while blocked so Android WebViews that swallow orientation events never stay stuck
+  if (isPortraitBlocked && !rotatePollTimer) {
+    rotatePollTimer = window.setInterval(() => {
+      if (detectIsLandscape() || rotateDismissed) {
+        updateOrientationClasses();
+        if (typeof syncViewport === 'function') syncViewport();
+      }
+    }, 450);
+  } else if (!isPortraitBlocked && rotatePollTimer) {
+    clearInterval(rotatePollTimer);
+    rotatePollTimer = 0;
+  }
 }
 updateOrientationClasses();
 let warmupFrames = 2;
@@ -1755,7 +1786,7 @@ if (openSnowCanvas) {
   resizeSnow();
   window.addEventListener('resize', resizeSnow);
   window.addEventListener('orientationchange', () => setTimeout(resizeSnow, 160));
-  window.addEventListener('fullscreenchange', () => setTimeout(resizeSnow, 160));
+  document.addEventListener('fullscreenchange', () => setTimeout(resizeSnow, 160));
   window.visualViewport?.addEventListener('resize', resizeSnow);
   const drawOpenSnow = (now) => {
     requestAnimationFrame(drawOpenSnow);
@@ -2730,12 +2761,25 @@ function syncViewport() {
   renderer.getDrawingBufferSize(dbSize);
   magicTree.setViewportHalfH(dbSize.y * 0.5);
 }
-const scheduleSyncViewport = () => {
+document.getElementById('btn-dismiss-rotate')?.addEventListener('click', () => {
+  audio.unlockOpeningAudio();
+  rotateDismissed = true;
+  updateOrientationClasses();
   syncViewport();
   setTimeout(syncViewport, 160);
+});
+
+const syncTimers = [];
+const scheduleSyncViewport = () => {
+  while (syncTimers.length) clearTimeout(syncTimers.pop());
+  syncViewport();
+  syncTimers.push(setTimeout(syncViewport, 120), setTimeout(syncViewport, 400));
 };
-window.addEventListener('resize', syncViewport);
+window.addEventListener('resize', scheduleSyncViewport);
 window.addEventListener('orientationchange', scheduleSyncViewport);
-window.addEventListener('fullscreenchange', scheduleSyncViewport);
-window.addEventListener('webkitfullscreenchange', scheduleSyncViewport);
-window.visualViewport?.addEventListener('resize', syncViewport);
+screen.orientation?.addEventListener?.('change', scheduleSyncViewport);
+if (rotateMql.addEventListener) rotateMql.addEventListener('change', scheduleSyncViewport);
+else if (rotateMql.addListener) rotateMql.addListener(scheduleSyncViewport);
+document.addEventListener('fullscreenchange', scheduleSyncViewport);
+document.addEventListener('webkitfullscreenchange', scheduleSyncViewport);
+window.visualViewport?.addEventListener('resize', scheduleSyncViewport);

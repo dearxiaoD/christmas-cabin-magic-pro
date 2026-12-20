@@ -986,11 +986,19 @@ body.clean-mode #btn-restore-ui { opacity: 0.65; pointer-events: auto; }
   box-shadow: 0 8px 24px rgba(125, 20, 26, 0.48);
 }
 .rotate-btn:active { transform: scale(0.95); }
+.rotate-skip-btn {
+  margin-top: -2px; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(235, 185, 95, 0.28);
+  background: transparent; color: rgba(246, 224, 186, 0.78);
+  font-size: 11.5px; cursor: pointer;
+}
+.rotate-skip-btn:active { background: rgba(235, 185, 95, 0.14); color: #fff5e4; }
 @media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
   .rotate-prompt { display: flex; }
 }
 html.is-portrait-mobile .rotate-prompt { display: flex; }
-html.is-landscape-mobile .rotate-prompt { display: none !important; }
+html.is-landscape-mobile .rotate-prompt,
+html.rotate-dismissed .rotate-prompt { display: none !important; }
 
 @media (hover: none) {
   #hover-tip:not(.is-dragging) { opacity: 0 !important; }
