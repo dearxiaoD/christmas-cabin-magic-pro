@@ -86,7 +86,7 @@ export function createMagicTree(scene, treePos, memories, opts = {}) {
   root.add(hitStar);
 
   const starTex = makeStarTex();
-  const COUNT = isMobile ? 12000 : 32000;
+  const COUNT = isMobile ? 16000 : 32000;
   const pGeo = new THREE.BufferGeometry();
   const pCompact = new Float32Array(COUNT * 3);
   const pGalaxy = new Float32Array(COUNT * 3);
@@ -141,7 +141,7 @@ export function createMagicTree(scene, treePos, memories, opts = {}) {
       uOpacity: { value: 0.94 },
       uExp: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: isMobile ? 0.056 : 0.048 },
+      uSize: { value: isMobile ? 0.044 : 0.048 },
       uViewportHalfH: { value: Math.max(120, window.innerHeight * 0.5) }
     },
     vertexShader: /* glsl */`

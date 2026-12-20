@@ -119,8 +119,7 @@ function getResponsiveFov(aspect) {
   return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(vRad) * 2, BASE_FOV, 74);
 }
 function getPixelRatioCap() {
-  const shortSide = Math.min(window.innerWidth, window.innerHeight);
-  return Math.min(window.devicePixelRatio || 1, (IS_MOBILE || shortSide < 540) ? 1.25 : 2);
+  return Math.min(window.devicePixelRatio || 1, 2);
 }
 
 const camera = new THREE.PerspectiveCamera(getResponsiveFov(window.innerWidth / window.innerHeight), window.innerWidth / window.innerHeight, 0.05, 70);
@@ -2684,7 +2683,7 @@ document.getElementById('btn-lock-landscape')?.addEventListener('click', async (
   showToast('请关闭手机竖屏锁定后，将手机横放进入体验');
 });
 
-window.addEventListener('resize', () => {
+function syncViewport() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const aspect = w / Math.max(1, h);
@@ -2694,7 +2693,15 @@ window.addEventListener('resize', () => {
   const dpr = getPixelRatioCap();
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h);
+  composer.setPixelRatio(dpr);
   composer.setSize(w, h);
   bloomPass.setSize(Math.max(1, Math.floor(w * BLOOM_SCALE)), Math.max(1, Math.floor(h * BLOOM_SCALE)));
-  magicTree.setViewportHalfH(h * dpr * 0.5);
+  const dbSize = new THREE.Vector2();
+  renderer.getDrawingBufferSize(dbSize);
+  magicTree.setViewportHalfH(dbSize.y * 0.5);
+}
+window.addEventListener('resize', syncViewport);
+window.addEventListener('orientationchange', () => {
+  syncViewport();
+  setTimeout(syncViewport, 160);
 });
