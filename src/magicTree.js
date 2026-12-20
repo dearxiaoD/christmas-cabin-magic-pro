@@ -141,8 +141,8 @@ export function createMagicTree(scene, treePos, memories, opts = {}) {
       uOpacity: { value: 0.94 },
       uExp: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: isMobile ? 0.068 : 0.048 },
-      uViewportHalfH: { value: Math.max(180, window.innerHeight * 0.5) }
+      uSize: { value: isMobile ? 0.056 : 0.048 },
+      uViewportHalfH: { value: Math.max(120, window.innerHeight * 0.5) }
     },
     vertexShader: /* glsl */`
       attribute vec3 aGalaxy;
@@ -159,7 +159,8 @@ export function createMagicTree(scene, treePos, memories, opts = {}) {
         vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mvPos;
         float dist = max(0.25, -mvPos.z);
-        gl_PointSize = clamp(uSize * (uViewportHalfH * projectionMatrix[1][1] / dist), 1.4, 40.0);
+        // Match Three.js PointsMaterial exact formula: gl_PointSize = size * (viewportHalfH / -mvPos.z)
+        gl_PointSize = clamp(uSize * (uViewportHalfH / dist), 1.0, 28.0);
         vColor = aColor;
       }
     `,
